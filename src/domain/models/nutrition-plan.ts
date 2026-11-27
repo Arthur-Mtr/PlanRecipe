@@ -17,7 +17,8 @@ export interface MealComponent {
   id: EntityId;
   label: string;
   target: MealComponentTarget;
-  spec: QuantitySpec;
+  /** Absent = « selon la préparation » (ex. eau, lait végétal, arômes). */
+  spec?: QuantitySpec;
   /** Ce composant peut remplacer une partie d'un autre composant (ex. pain non blanc / féculents). */
   substitutesComponentId?: EntityId;
   notes?: string;
@@ -36,14 +37,17 @@ export interface MealSlot {
 }
 
 /**
- * Règle des matières grasses ajoutées. Désactivée tant que son application précise
- * à chaque créneau n'a pas été validée par le Product Owner.
+ * Règle des matières grasses (validée le 2026-11-27) : `portionsPerMeal` portions par repas
+ * concerné. Les matières grasses de la recette comptent (via la table lipidique) ; s'il en
+ * manque, la source par défaut complète, et ce complément est ajouté aux courses.
  */
 export interface FatPortionsRule {
   enabled: boolean;
   portionsPerMeal: number;
-  /** Créneaux concernés. Vide tant que non validé. */
+  /** Créneaux concernés (par défaut : déjeuner et dîner). */
   appliesToSlotIds: EntityId[];
+  /** Ingrédient utilisé pour compléter les portions manquantes (par défaut : huile d'olive). */
+  defaultSourceIngredientId?: EntityId;
 }
 
 export interface NutritionPlan extends BaseEntity {

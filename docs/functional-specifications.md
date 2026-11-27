@@ -214,4 +214,14 @@ Les deux vues sont reliées par le calcul des besoins (planning − inventaire).
 
 - **Programme alimentaire** (référentiel central) : programme actif, quantités de référence,
   créneaux, repas fixes/variables, portions par catégorie ; PDM6 disponible au premier lancement.
+  - Repas affichés dans l'ordre chronologique, avec heure, type (fixe / recette au choix) et
+    aliments attendus avec leur quantité (« environ 150 g cru », « 100 g minimum »…).
+  - Un repas : ajout, modification (nom, heure, type, ajout automatique au planning),
+    suppression avec confirmation (les repas déjà planifiés ne sont pas affectés).
+  - Un aliment : modification du libellé, de la quantité, de l'unité, de la nature (fixe,
+    environ, minimum, maximum), de la pesée (cru/cuit), du caractère facultatif, d'une remarque ;
+    « quantité selon la préparation » possible ; retrait avec confirmation. Les nouveaux aliments
+    sont en saisie libre (rattachement à un ingrédient en phase 4).
+  - Règle des matières grasses : activation, portions par repas, repas concernés, source par défaut.
+  - Toute modification est enregistrée localement et confirmée par un message.
 - **Paramètres** : à venir (aucun pour l'instant).

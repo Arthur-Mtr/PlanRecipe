@@ -1,5 +1,7 @@
+export { Badge } from './Badge';
 export { Button, IconButton, type ButtonSize, type ButtonVariant } from './Button';
 export { Card } from './Card';
+export { ConfirmButton } from './ConfirmButton';
 export { EmptyState } from './EmptyState';
 export { Checkbox, Field, NumberField, SelectField, TextField } from './Field';
 export { FilterChips, type FilterOption } from './FilterChips';

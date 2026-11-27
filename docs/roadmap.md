@@ -8,7 +8,7 @@ Légende : ✅ terminé et vérifié · 🚧 en cours · ⏳ à faire · ❓ en 
 | ----- | -------------------------------------------- | --------------- |
 | 1     | Initialisation du projet et architecture     | ✅ (2026-11-27) |
 | 2     | Structure de navigation et système de design | ✅ (2026-11-27) |
-| 3     | Programme alimentaire                        | ⏳              |
+| 3     | Programme alimentaire                        | ✅ (2026-11-27) |
 | 4     | Bibliothèque d'ingrédients et équivalences   | ⏳              |
 | 5     | Bibliothèque de recettes                     | ⏳              |
 | 6     | Planning hebdomadaire                        | ⏳              |
@@ -58,6 +58,23 @@ Légende : ✅ terminé et vérifié · 🚧 en cours · ⏳ à faire · ❓ en 
   composant, feuille (Échap, fond, boutons), toasts, création de la base IndexedDB réelle
 - ⏳ Direction artistique définitive (en attente — palette verte provisoire conservée)
 
+## Phase 3 — détail (2026-11-27)
+
+- ✅ Seeds : 5 tables d'équivalences du carnet, 7 ingrédients de base, programme PDM6
+  (chargés au premier lancement, jamais écrasés ensuite)
+- ✅ Modèles adaptés : quantité « maximum », aliment « selon préparation », source par défaut
+  des matières grasses
+- ✅ Logique pure du programme (créneaux, aliments, règle des matières grasses) + affichage
+  français des quantités et heures
+- ✅ Écran « Mon programme » : repas chronologiques, aliments et quantités, règle des
+  matières grasses, recommandations du diététicien
+- ✅ Modification : ajout/modification/suppression de repas, d'aliments, règle des matières
+  grasses ; enregistrement local et message de confirmation ; suppressions confirmées
+- ✅ Composants ajoutés au design system : `Badge`, `ConfirmButton`
+- ✅ Vérifications : typecheck, lint, 118 tests (dont intégrité des seeds et parcours complet
+  de modification), build ; contrôle visuel mobile et desktop sans erreur
+- ⏳ Choix d'un ingrédient de la bibliothèque pour un aliment du programme → phase 4
+
 ## Décisions validées (Product Owner, 2026-11-27)
 
 Détail dans `docs/functional-specifications.md` § 2 et § 3.2.
@@ -83,5 +100,6 @@ Détail dans `docs/functional-specifications.md` § 2 et § 3.2.
 ## Idées pour plus tard (hors V1)
 
 - Export/import JSON des données personnelles (recommandé avant usage réel prolongé).
+- Bouton « Restaurer le programme PDM6 » en cas de modification malencontreuse.
 - Indicateurs de suivi des recommandations (poisson, légumes crus, eau).
 - Dates de péremption, déduction automatique du stock après consommation.

@@ -27,8 +27,9 @@ export interface Quantity {
  * - `exact` : quantité fixe (50 g de gainer).
  * - `minimum` : quantité minimale (100 g de légumes minimum).
  * - `approximate` : repère approximatif (environ 150 g de viande).
+ * - `maximum` : plafond (pain non blanc : au plus la quantité de féculents prévue).
  */
-export const QUANTITY_KINDS = ['exact', 'minimum', 'approximate'] as const;
+export const QUANTITY_KINDS = ['exact', 'minimum', 'approximate', 'maximum'] as const;
 export type QuantityKind = (typeof QUANTITY_KINDS)[number];
 
 /** Quantité prescrite par le programme alimentaire ou une recette. */

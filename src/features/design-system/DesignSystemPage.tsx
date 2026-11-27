@@ -1,8 +1,10 @@
 import { useState, type ReactNode } from 'react';
 import {
+  Badge,
   Button,
   Card,
   Checkbox,
+  ConfirmButton,
   EmptyState,
   ErrorState,
   FilterChips,
@@ -183,6 +185,19 @@ export function DesignSystemPage() {
           <TextField label="Nom" value={name} onChange={setName} />
           <NumberField label="Quantité" value={amount} onChange={setAmount} suffix={unit} />
         </Sheet>
+      </Section>
+
+      <Section title="Étiquettes et suppression">
+        <div className={styles.row}>
+          <Badge>Fixe</Badge>
+          <Badge tone="primary">Recette au choix</Badge>
+        </div>
+        <ConfirmButton
+          label="Supprimer"
+          onConfirm={() => {
+            toast.show('Suppression confirmée', 'info');
+          }}
+        />
       </Section>
 
       <Section title="États">

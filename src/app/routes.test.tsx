@@ -1,14 +1,16 @@
-import { act, render, screen, within } from '@testing-library/react';
+import { act, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { createMemoryRouter, RouterProvider } from 'react-router';
-import { describe, expect, it } from 'vitest';
+import { beforeAll, describe, expect, it } from 'vitest';
+import type { AppStorage } from '@/services/storage';
+import { createTestStorage, renderRoutes } from '@/tests/test-utils';
 import { routes } from './routes';
 
-function renderAt(path: string) {
-  const router = createMemoryRouter(routes, { initialEntries: [path] });
-  render(<RouterProvider router={router} />);
-  return router;
-}
+let storage: AppStorage;
+beforeAll(async () => {
+  storage = await createTestStorage();
+});
+
+const renderAt = (path: string) => renderRoutes(routes, path, storage);
 
 const mobileNav = () => screen.getByRole('navigation', { name: 'Navigation principale (mobile)' });
 

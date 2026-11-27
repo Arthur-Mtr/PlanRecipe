@@ -73,9 +73,11 @@ src/
   features/<module>/   vues d'un module métier : meal-planner, recipes, ingredients,
                        shopping-list, inventory, nutrition-plan
   domain/models/       types métier (aucune dépendance React)
-  domain/calculations/ fonctions pures + tests (quantités, équivalences…)
+  domain/calculations/ fonctions pures + tests (quantités…)
+  domain/formatting/   affichage français des quantités, unités et heures
+  domain/nutrition-plan/ opérations pures sur le programme
   services/storage/    couche d'accès aux données (Repository, IndexedDB, migrations, seeds)
-  data/seeds/          données de démarrage (programme PDM6, ingrédients…) — à venir
+  data/seeds/          données de démarrage : tables d'équivalences, ingrédients de base, PDM6
   styles/              _tokens.scss (jetons), _mixins.scss, global.scss
   utils/               utilitaires génériques (id, parseDecimal/formatDecimal…)
   tests/setup.ts       configuration Vitest
@@ -107,7 +109,10 @@ Alias d'import : `@/` → `src/`.
   à l'utilisateur. Si un serveur tourne déjà, l'ouvrir dans le navigateur plutôt qu'en lancer un autre.
 - **Commits** : un commit local à la fin de chaque phase vérifiée ; jamais de push sans accord.
 - **Langue** : interface et documentation en français ; code (identifiants) en anglais.
-- **Tests** : fichiers `*.test.ts(x)` à côté du code testé.
+- **Tests** : fichiers `*.test.ts(x)` à côté du code testé. Pour un écran qui lit les données :
+  `createTestStorage()` (base simulée isolée + seeds) et `renderRoutes()` de `@/tests/test-utils`.
+- **Programme** : opérations pures dans `domain/nutrition-plan/editing.ts` ; affichage des
+  quantités via `domain/formatting/quantity.ts` (ne jamais formater une quantité à la main).
 - **Dépendances** : n'en ajouter qu'avec justification (noter la décision dans la spec technique).
 - Une fonctionnalité n'est « terminée » dans la roadmap qu'après implémentation **et** vérification
   (`npm run check` + `npm run build` + contrôle visuel mobile/desktop).
