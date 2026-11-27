@@ -88,6 +88,25 @@ Légende : ✅ terminé et vérifié · 🚧 en cours · ⏳ à faire · ❓ en 
 - ✅ Programme : aliment rattachable à un ingrédient ou à une famille d'équivalences
 - ✅ Vérifications : typecheck, lint, 202 tests, build ; contrôle visuel mobile et desktop
 
+## Phase 5 — détail (2026-11-27)
+
+- ✅ Carnet de recettes du Product Owner chargé : 6 recettes × 2 portions
+  (`docs/reference/carnet-de-recettes.md`)
+- ✅ Modèles : quantité « selon les goûts », unité « pincée », durée totale, « à servir à chaque
+  repas », composant de programme rattaché à une catégorie (légumes)
+- ✅ Corrections non destructives des données de départ (persil en c. à soupe, piment en
+  pincée, tortillas et graines de sésame rattachées au carnet, légumes du programme)
+- ✅ Analyse de conformité au programme, par portion : viande/poisson, féculents, légumes,
+  laitage, fruit, matières grasses — elle retrouve les valeurs du récapitulatif du carnet
+- ✅ « Adapter au programme » : ajuste les ingrédients principaux (viande, féculents) et
+  complète les matières grasses avec la source par défaut ; le reste est signalé
+- ✅ Liste (recherche par nom, mot-clé ou ingrédient), fiche (conformité, ingrédients pour la
+  recette ou 1 portion, étapes, service, conservation), duplication
+- ✅ Éditeur : création, modification, suppression ; ingrédients principal/secondaire ;
+  remplacement par un équivalent avec la quantité recalculée par le carnet
+- ✅ Vérifications : typecheck, lint, 238 tests, build ; contrôle visuel mobile et desktop
+- ⏳ Image de recette (prévue dans le modèle, non implémentée)
+
 ## Décisions validées (Product Owner, 2026-11-27)
 
 Détail dans `docs/functional-specifications.md` § 2 et § 3.2.
@@ -105,15 +124,20 @@ Détail dans `docs/functional-specifications.md` § 2 et § 3.2.
 ## Décisions en attente
 
 1. ❓ **Direction artistique** : palette verte provisoire, thème sombre automatique.
-2. ❓ **Recette dépassant 3 portions de matières grasses** : proposition = signaler sans
-   rien retirer (à confirmer en phase 5).
+2. ❓ **Recette dépassant 3 portions de matières grasses** : implémenté comme proposé
+   (signalé, rien n'est retiré) — à confirmer.
 3. ❓ **Lignes glucidiques sans rapport constant** (légumineuses, marrons, biscottes) pour
    150 g crus : à valider au cas par cas.
-4. ❓ **Tortillas de blé complet** : équivalence avec les féculents (non prévue par le carnet).
-5. ❓ **Pommes de terre** : le carnet donne le poids cuit, l'achat se fait au poids cru ;
-   règle de conversion cuit → cru à fournir pour la liste de courses (phase 8).
-6. ❓ **Huiles** : liste de courses en g et ml ; aucune conversion g ↔ ml sans règle validée
-   (proposition : rester en grammes).
+4. ✅ ~~Tortillas~~ : comptées gramme pour gramme comme le pain non blanc (carnet de recettes).
+5. ❓ **Pommes de terre** : le carnet de recettes indique ≈ 1,1 kg crues pour 2 × 450 g cuites
+   (rapport ≈ 1,22). Valider ce rapport cuit → cru pour l'analyse et les courses.
+6. ✅ ~~Huiles~~ : en grammes (carnet de recettes) ; aucune conversion g ↔ ml.
+7. ❓ **Tolérances de conformité** (proposées) : ±2 % pour une quantité fixe, ±10 % pour
+   « environ ».
+8. ❓ **Légumes comptés à la pièce** (poivrons, oignons) : poids moyen à définir pour vérifier
+   le minimum de 100 g, ou laisser « non vérifiable ».
+9. ❓ **Graines de sésame** comptées comme oléagineux (15 g = 1 portion), d'après le carnet de
+   recettes — à confirmer.
 
 ## Idées pour plus tard (hors V1)
 
