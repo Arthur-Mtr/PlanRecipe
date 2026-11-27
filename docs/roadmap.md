@@ -9,7 +9,7 @@ Légende : ✅ terminé et vérifié · 🚧 en cours · ⏳ à faire · ❓ en 
 | 1     | Initialisation du projet et architecture     | ✅ (2026-11-27) |
 | 2     | Structure de navigation et système de design | ✅ (2026-11-27) |
 | 3     | Programme alimentaire                        | ✅ (2026-11-27) |
-| 4     | Bibliothèque d'ingrédients et équivalences   | ⏳              |
+| 4     | Bibliothèque d'ingrédients et équivalences   | ✅ (2026-11-27) |
 | 5     | Bibliothèque de recettes                     | ⏳              |
 | 6     | Planning hebdomadaire                        | ⏳              |
 | 7     | Inventaire                                   | ⏳              |
@@ -73,7 +73,20 @@ Légende : ✅ terminé et vérifié · 🚧 en cours · ⏳ à faire · ❓ en 
 - ✅ Composants ajoutés au design system : `Badge`, `ConfirmButton`
 - ✅ Vérifications : typecheck, lint, 118 tests (dont intégrité des seeds et parcours complet
   de modification), build ; contrôle visuel mobile et desktop sans erreur
-- ⏳ Choix d'un ingrédient de la bibliothèque pour un aliment du programme → phase 4
+- ✅ Choix d'un ingrédient de la bibliothèque pour un aliment du programme (fait en phase 4)
+
+## Phase 4 — détail (2026-11-27)
+
+- ✅ Moteur d'équivalences pur et testé (valeurs du carnet, proportionnel à rapport constant,
+  aucune extrapolation sinon, unités et pesées vérifiées)
+- ✅ Bibliothèque de départ : liste de courses type du Product Owner (45 ingrédients) + 7 du
+  programme ; rayons dans l'ordre du magasin ; unité « cuillère à café »
+- ✅ Liste des ingrédients : recherche sans accents, filtre par catégorie, ajout
+- ✅ Fiche ingrédient : caractéristiques, équivalences du carnet, convertisseur
+- ✅ Modification (unités, pesée, rayon, rattachements aux équivalences avec contrôle de
+  cohérence) ; suppression bloquée si l'ingrédient est utilisé, avec la liste des usages
+- ✅ Programme : aliment rattachable à un ingrédient ou à une famille d'équivalences
+- ✅ Vérifications : typecheck, lint, 202 tests, build ; contrôle visuel mobile et desktop
 
 ## Décisions validées (Product Owner, 2026-11-27)
 
@@ -96,6 +109,11 @@ Détail dans `docs/functional-specifications.md` § 2 et § 3.2.
    rien retirer (à confirmer en phase 5).
 3. ❓ **Lignes glucidiques sans rapport constant** (légumineuses, marrons, biscottes) pour
    150 g crus : à valider au cas par cas.
+4. ❓ **Tortillas de blé complet** : équivalence avec les féculents (non prévue par le carnet).
+5. ❓ **Pommes de terre** : le carnet donne le poids cuit, l'achat se fait au poids cru ;
+   règle de conversion cuit → cru à fournir pour la liste de courses (phase 8).
+6. ❓ **Huiles** : liste de courses en g et ml ; aucune conversion g ↔ ml sans règle validée
+   (proposition : rester en grammes).
 
 ## Idées pour plus tard (hors V1)
 

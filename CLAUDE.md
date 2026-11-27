@@ -56,7 +56,9 @@ Regroupement par besoin utilisateur ; **les modules métier restent séparés da
 - `/` → `/planning/aujourdhui`. Anciennes URL redirigées (`LEGACY_REDIRECTS`).
 - Barre inférieure mobile : **exactement 3 onglets**. ≥ 768 px : onglets dans le header.
 - Interdits : rubrique « Plus », menu hamburger, onglet supplémentaire dans la barre inférieure.
-- Équivalences : accessibles depuis la fiche ingrédient, pas d'espace dédié.
+- Équivalences : accessibles depuis la fiche ingrédient (`/bibliotheque/ingredients/:id`),
+  pas d'espace dédié. Conversions uniquement via `domain/equivalences/conversion.ts`.
+- Référence des ingrédients et quantités habituels : `docs/reference/liste-de-courses-type.md`.
 - Les vues Aujourd'hui et Semaine partagent les mêmes données (un seul système de repas).
 - Ajouter une vue = une route enfant dans `app/routes.tsx` + une entrée dans `navigation.ts`.
 
@@ -76,6 +78,8 @@ src/
   domain/calculations/ fonctions pures + tests (quantités…)
   domain/formatting/   affichage français des quantités, unités et heures
   domain/nutrition-plan/ opérations pures sur le programme
+  domain/equivalences/ moteur de conversion du carnet
+  domain/ingredients/  recherche, validation, rayons, usages
   services/storage/    couche d'accès aux données (Repository, IndexedDB, migrations, seeds)
   data/seeds/          données de démarrage : tables d'équivalences, ingrédients de base, PDM6
   styles/              _tokens.scss (jetons), _mixins.scss, global.scss

@@ -198,6 +198,29 @@ Les deux vues exploitent les **mêmes données** (repas planifiés) : un seul sy
   compléments alimentaires, autres.
 - Recherche, filtres et listes reposent sur des composants communs aux deux vues.
 
+#### Ingrédients — règles retenues (phase 4)
+
+- **Bibliothèque de départ** : les ingrédients habituels du Product Owner (liste de courses
+  type, `docs/reference/liste-de-courses-type.md`) et ceux du programme, sans doublon ni
+  valeur nutritionnelle. Tout est modifiable ou supprimable.
+- **Recherche** insensible à la casse et aux accents (« creme » trouve « Crème fraîche »),
+  sur le nom et la remarque ; filtre par catégorie.
+- **Nom unique** (comparaison sans accents ni casse) ; au moins une unité ; unité par défaut
+  parmi les unités autorisées.
+- **Rayon de courses** : par défaut celui de la catégorie, dans l'ordre du parcours en magasin
+  du Product Owner : Viandes et poissons · Féculents et céréales · Légumes · Fruits ·
+  Produits laitiers · Matières grasses et oléagineux · Sauces et condiments ·
+  Compléments alimentaires · Autres. Modifiable par ingrédient (ex. avocat → Fruits).
+- **Suppression** refusée tant que l'ingrédient est utilisé (programme, source des matières
+  grasses, recettes, inventaire, planning, courses) ; la fiche liste ces usages.
+- **Équivalences** (fiche ingrédient) : rattachement à une ou plusieurs lignes du carnet ;
+  repères du tableau ; convertisseur vers les autres aliments de la même famille :
+  - valeur du tableau utilisée telle quelle ;
+  - hors tableau, calcul proportionnel seulement si la ligne a un rapport constant ;
+  - sinon « hors des valeurs du carnet », sans extrapolation ;
+  - unité et pesée (cru/cuit) doivent correspondre ; un rattachement incohérent est signalé.
+- Unité ajoutée : **cuillère à café** (épices).
+
 ### 4.4 Courses
 
 L'inventaire représente **ce que je possède** ; la liste de courses, **ce qu'il me manque**.
@@ -220,8 +243,9 @@ Les deux vues sont reliées par le calcul des besoins (planning − inventaire).
     suppression avec confirmation (les repas déjà planifiés ne sont pas affectés).
   - Un aliment : modification du libellé, de la quantité, de l'unité, de la nature (fixe,
     environ, minimum, maximum), de la pesée (cru/cuit), du caractère facultatif, d'une remarque ;
-    « quantité selon la préparation » possible ; retrait avec confirmation. Les nouveaux aliments
-    sont en saisie libre (rattachement à un ingrédient en phase 4).
+    « quantité selon la préparation » possible ; retrait avec confirmation. Rattachement au
+    choix : saisie libre, ingrédient de la bibliothèque, ou famille d'équivalences (avec
+    éventuellement un aliment de référence).
   - Règle des matières grasses : activation, portions par repas, repas concernés, source par défaut.
   - Toute modification est enregistrée localement et confirmée par un message.
 - **Paramètres** : à venir (aucun pour l'instant).

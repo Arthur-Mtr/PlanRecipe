@@ -123,4 +123,36 @@ describe('Programme alimentaire', () => {
     expect(rule.appliesToSlotIds).toEqual(['seed:meal-slot:lunch']);
     expect(within(slotSection('Dîner')).queryByText('Matières grasses')).not.toBeInTheDocument();
   });
+
+  it('rattache un nouvel aliment à un ingrédient de la bibliothèque', async () => {
+    renderPage();
+    const lunch = await screen.findByRole('region', { name: 'Déjeuner' });
+    await userEvent.click(within(lunch).getByRole('button', { name: 'Ajouter un aliment' }));
+
+    await userEvent.type(screen.getByRole('textbox', { name: 'Libellé' }), 'Citron');
+    await userEvent.selectOptions(
+      screen.getByRole('combobox', { name: 'Rattacher à' }),
+      'Un ingrédient de la bibliothèque',
+    );
+    await userEvent.click(screen.getByRole('button', { name: 'Enregistrer' }));
+    expect(screen.getByRole('combobox', { name: 'Ingrédient' })).toHaveAccessibleDescription(
+      'Faites un choix.',
+    );
+
+    await userEvent.selectOptions(
+      screen.getByRole('combobox', { name: 'Ingrédient' }),
+      'Citron jaune',
+    );
+    await userEvent.type(screen.getByRole('textbox', { name: 'Quantité' }), '1');
+    await userEvent.selectOptions(screen.getByRole('combobox', { name: 'Unité' }), 'Unités');
+    await userEvent.click(screen.getByRole('button', { name: 'Enregistrer' }));
+
+    expect(await screen.findByText('Aliment ajouté')).toBeInTheDocument();
+    const lunchSlot = (await savedPlan()).slots.find((s) => s.name === 'Déjeuner');
+    expect(lunchSlot?.components.at(-1)).toMatchObject({
+      label: 'Citron',
+      target: { type: 'ingredient', ingredientId: 'seed:ingredient:lemon' },
+      spec: { quantity: { amount: 1, unit: 'unit' } },
+    });
+  });
 });

@@ -1,4 +1,5 @@
 import { Navigate, type RouteObject } from 'react-router';
+import { IngredientDetailPage } from '@/features/ingredients/IngredientDetailPage';
 import { IngredientsView } from '@/features/ingredients/IngredientsView';
 import { InventoryView } from '@/features/inventory/InventoryView';
 import { TodayView } from '@/features/meal-planner/TodayView';
@@ -75,6 +76,8 @@ export const routes: RouteObject[] = [
         ],
       },
       { path: ROUTES.nutritionPlan, element: <NutritionPlanPage /> },
+      // Fiche ingrédient : hors du contrôle segmenté, l'onglet Bibliothèque reste actif.
+      { path: ROUTES.ingredientDetail, element: <IngredientDetailPage /> },
       // Catalogue des composants : développement uniquement (exclu du build de production).
       ...(import.meta.env.DEV ? [{ path: '/design', lazy: () => import('./design-route') }] : []),
       ...Object.entries(LEGACY_REDIRECTS).map(([path, to]) => ({ path, element: redirectTo(to) })),

@@ -18,14 +18,16 @@ import {
   QUANTITY_KINDS,
   UNITS,
   type MealComponent,
+  type MealComponentTarget,
   type PreparationState,
   type Quantity,
   type QuantityKind,
   type Unit,
 } from '@/domain/models';
+import { EQUIVALENCE_FAMILY_LABELS } from '@/domain/equivalences/references';
+import { sortByName } from '@/domain/ingredients/library';
 import { createId } from '@/utils/id';
 import { formatDecimal, parseDecimal } from '@/utils/number';
-import { describeTarget } from './describe-target';
 import type { NutritionPlanReferences } from './useNutritionPlan';
 import styles from './NutritionPlan.module.scss';
 
@@ -39,6 +41,14 @@ interface ComponentSheetProps {
   onClose: () => void;
 }
 
+type TargetType = MealComponentTarget['type'];
+
+const TARGET_TYPE_OPTIONS: { value: TargetType; label: string }[] = [
+  { value: 'free', label: 'Saisie libre' },
+  { value: 'ingredient', label: 'Un ingrédient de la bibliothèque' },
+  { value: 'equivalence', label: 'Une famille d’équivalences' },
+];
+
 const unitOptions = UNITS.map((value) => ({ value, label: UNIT_LABELS[value] }));
 const kindOptions = QUANTITY_KINDS.map((value) => ({ value, label: QUANTITY_KIND_LABELS[value] }));
 const stateOptions = PREPARATION_STATES.map((value) => ({
@@ -49,8 +59,8 @@ const stateOptions = PREPARATION_STATES.map((value) => ({
 /**
  * Ajout ou modification d'un aliment attendu dans un repas : libellé, quantité de référence,
  * nature (fixe, environ, minimum, maximum), état de pesée, caractère facultatif.
- * Le rattachement (ingrédient, équivalence) est conservé ; les nouveaux aliments sont en saisie
- * libre (le choix d'un ingrédient de la bibliothèque arrivera en phase 4).
+ * Rattachement au choix : saisie libre, ingrédient de la bibliothèque ou famille d'équivalences
+ * (éventuellement avec un aliment de référence).
  */
 export function ComponentSheet({
   slotName,
@@ -72,23 +82,50 @@ export function ComponentSheet({
   const [notes, setNotes] = useState(component?.notes ?? '');
   const [submitted, setSubmitted] = useState(false);
 
+  const initialTarget = component?.target;
+  const [targetType, setTargetType] = useState<TargetType>(initialTarget?.type ?? 'free');
+  const [ingredientId, setIngredientId] = useState(
+    initialTarget?.type === 'ingredient' ? initialTarget.ingredientId : '',
+  );
+  const [tableId, setTableId] = useState(
+    initialTarget?.type === 'equivalence' ? initialTarget.tableId : '',
+  );
+  const [rowId, setRowId] = useState(
+    initialTarget?.type === 'equivalence' ? (initialTarget.rowId ?? '') : '',
+  );
+
+  const ingredientOptions = sortByName(references.ingredients).map((i) => ({
+    value: i.id,
+    label: i.name,
+  }));
+  const table = references.tables.find((t) => t.id === tableId);
+
   const parsedAmount = parseDecimal(amount);
   const labelError = label.trim() === '' ? 'Indiquez un libellé.' : undefined;
   const amountError =
     hasQuantity && (parsedAmount === null || parsedAmount <= 0)
       ? 'Saisissez une quantité positive (ex. 150 ou 1,5).'
       : undefined;
+  const targetError =
+    (targetType === 'ingredient' && !ingredientId) || (targetType === 'equivalence' && !table)
+      ? 'Faites un choix.'
+      : undefined;
+
+  const buildTarget = (description: string): MealComponentTarget => {
+    if (targetType === 'ingredient') return { type: 'ingredient', ingredientId };
+    if (targetType === 'equivalence') {
+      return rowId ? { type: 'equivalence', tableId, rowId } : { type: 'equivalence', tableId };
+    }
+    return { type: 'free', description };
+  };
 
   const handleSubmit = (event: SyntheticEvent) => {
     event.preventDefault();
     setSubmitted(true);
-    if (labelError || amountError) return;
+    if (labelError || amountError || targetError) return;
 
     const trimmedLabel = label.trim();
-    const target =
-      !component || component.target.type === 'free'
-        ? { type: 'free' as const, description: trimmedLabel }
-        : component.target;
+    const target = buildTarget(trimmedLabel);
 
     const next: MealComponent = { id: component?.id ?? createId(), label: trimmedLabel, target };
     if (hasQuantity && parsedAmount !== null) {
@@ -120,9 +157,6 @@ export function ComponentSheet({
       }
     >
       <form id={formId} className={styles.form} onSubmit={handleSubmit} noValidate>
-        {component && (
-          <p className={styles.targetInfo}>{describeTarget(component.target, references)}</p>
-        )}
         <TextField
           label="Libellé"
           value={label}
@@ -130,6 +164,59 @@ export function ComponentSheet({
           error={submitted ? labelError : undefined}
           autoComplete="off"
         />
+        <SelectField
+          label="Rattacher à"
+          value={targetType}
+          onChange={setTargetType}
+          options={TARGET_TYPE_OPTIONS}
+          hint={
+            targetType === 'free'
+              ? 'Aliment décrit librement (ex. eau, légumes au choix).'
+              : targetType === 'ingredient'
+                ? 'Un ingrédient précis de la bibliothèque (utile pour les repas fixes).'
+                : 'Une famille du carnet : l’aliment est choisi parmi ses équivalents.'
+          }
+        />
+        {targetType === 'ingredient' && (
+          <SelectField
+            label="Ingrédient"
+            value={ingredientId}
+            onChange={setIngredientId}
+            options={[{ value: '', label: 'Choisir un ingrédient…' }, ...ingredientOptions]}
+            error={submitted ? targetError : undefined}
+          />
+        )}
+        {targetType === 'equivalence' && (
+          <>
+            <SelectField
+              label="Famille d'équivalences"
+              value={tableId}
+              onChange={(value) => {
+                setTableId(value);
+                setRowId('');
+              }}
+              options={[
+                { value: '', label: 'Choisir une famille…' },
+                ...references.tables.map((t) => ({
+                  value: t.id,
+                  label: EQUIVALENCE_FAMILY_LABELS[t.family],
+                })),
+              ]}
+              error={submitted ? targetError : undefined}
+            />
+            {table && (
+              <SelectField
+                label="Aliment de référence"
+                value={rowId}
+                onChange={setRowId}
+                options={[
+                  { value: '', label: 'Toute la famille' },
+                  ...table.rows.map((r) => ({ value: r.id, label: r.label })),
+                ]}
+              />
+            )}
+          </>
+        )}
         <Checkbox label="Quantité précise" checked={hasQuantity} onChange={setHasQuantity} />
         {hasQuantity ? (
           <>

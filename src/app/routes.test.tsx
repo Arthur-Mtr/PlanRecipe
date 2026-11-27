@@ -36,10 +36,17 @@ describe('Navigation', () => {
     ['/bibliotheque/ingredients', 'Bibliothèque', 'Ingrédients'],
     ['/courses/achats', 'Courses', 'À acheter'],
     ['/courses/inventaire', 'Courses', 'À la maison'],
-  ])('affiche la vue %s', (path, space, view) => {
+  ])('affiche la vue %s', async (path, space, view) => {
     renderAt(path);
     expect(screen.getByRole('heading', { level: 1, name: space })).toBeInTheDocument();
-    expect(screen.getByRole('heading', { level: 2, name: view })).toBeInTheDocument();
+    if (view === 'Ingrédients') {
+      // Vue développée (phase 4) : la liste se charge depuis le stockage.
+      expect(
+        await screen.findByRole('searchbox', { name: 'Rechercher un ingrédient' }),
+      ).toBeInTheDocument();
+    } else {
+      expect(screen.getByRole('heading', { level: 2, name: view })).toBeInTheDocument();
+    }
     // L'onglet principal et le segment correspondants sont marqués actifs.
     expect(within(mobileNav()).getByRole('link', { name: space })).toHaveAttribute(
       'aria-current',

@@ -6,9 +6,33 @@ import { EQUIVALENCE_TABLES } from './equivalence-tables';
 import { SEEDS } from './index';
 import { SEED_INGREDIENTS } from './ingredients';
 import { PDM6_PLAN, PDM6_SLOT_IDS } from './pdm6-plan';
+import { STARTER_INGREDIENTS } from './starter-ingredients';
 
 const tablesById = new Map(EQUIVALENCE_TABLES.map((t) => [t.id, t]));
 const ingredientIds = new Set(SEED_INGREDIENTS.map((i) => i.id));
+const ALL_INGREDIENTS = [...SEED_INGREDIENTS, ...STARTER_INGREDIENTS];
+
+describe('Ingrédients de départ', () => {
+  it('ont des identifiants et des noms uniques', () => {
+    expect(new Set(ALL_INGREDIENTS.map((i) => i.id)).size).toBe(ALL_INGREDIENTS.length);
+    expect(new Set(ALL_INGREDIENTS.map((i) => i.name.toLowerCase())).size).toBe(
+      ALL_INGREDIENTS.length,
+    );
+  });
+
+  it.each(ALL_INGREDIENTS.map((i) => [i.name, i] as const))(
+    '%s : unité par défaut autorisée et équivalence cohérente (unité, pesée)',
+    (_name, ingredient) => {
+      expect(ingredient.allowedUnits).toContain(ingredient.defaultUnit);
+      for (const ref of ingredient.equivalenceRefs) {
+        const value = tablesById.get(ref.tableId)?.rows.find((r) => r.id === ref.rowId)?.values[0];
+        expect(value, 'ligne introuvable').toBeDefined();
+        expect(ingredient.allowedUnits).toContain(value?.unit);
+        expect(value?.state ?? 'notApplicable').toBe(ingredient.referenceState ?? 'notApplicable');
+      }
+    },
+  );
+});
 
 describe('Tables d’équivalences', () => {
   it.each(EQUIVALENCE_TABLES.map((t) => [t.name, t] as const))(

@@ -16,9 +16,15 @@ export const ROUTES = {
   shoppingToBuy: '/courses/achats',
   shoppingAtHome: '/courses/inventaire',
   nutritionPlan: '/programme',
+  ingredientDetail: '/bibliotheque/ingredients/:ingredientId',
 } as const;
 
 export const DEFAULT_ROUTE = ROUTES.planningToday;
+
+/** Chemin de la fiche d'un ingrédient (identifiant encodé : les ids de seed contiennent « : »). */
+export function ingredientPath(ingredientId: string): string {
+  return `${ROUTES.libraryIngredients}/${encodeURIComponent(ingredientId)}`;
+}
 
 export interface NavItem {
   to: string;

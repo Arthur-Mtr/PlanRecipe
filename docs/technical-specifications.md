@@ -21,6 +21,8 @@ src/
   domain/calculations/  calculs purs testés (quantités)
   domain/formatting/    affichage en français (quantités, unités, heures, libellés)
   domain/nutrition-plan/ opérations pures sur le programme (ajout, modification, suppression)
+  domain/equivalences/  moteur de conversion et rattachements aux tables du carnet
+  domain/ingredients/   recherche, validation, rayons, usages d'un ingrédient
   services/storage/     Repository, IndexedDB, schéma/migrations, seeds
   data/seeds/           données de démarrage : tables d'équivalences, ingrédients de base, PDM6
   hooks/                hooks partagés (useAsync)
@@ -56,7 +58,7 @@ L'ancien module « Dashboard » est absorbé par la vue Aujourd'hui ; il n'exist
 | Modèle             | Rôle                     | Points clés                                                                                                                                       |
 | ------------------ | ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `BaseEntity`       | id, createdAt, updatedAt | id stable (UUID ou `seed:<kind>:<key>`)                                                                                                           |
-| `Quantity`         | montant + unité + état   | unités `g`, `ml`, `unit`, `portion`, `tbsp` ; état `raw`/`cooked`/`notApplicable`                                                                 |
+| `Quantity`         | montant + unité + état   | unités `g`, `ml`, `unit`, `portion`, `tbsp`, `tsp` ; état `raw`/`cooked`/`notApplicable`                                                          |
 | `QuantitySpec`     | quantité prescrite       | `kind` exact/minimum/approximate/maximum, `optional`                                                                                              |
 | `NutritionPlan`    | programme alimentaire    | `slots: MealSlot[]`, `fatPortionsRule` (portions, créneaux, `defaultSourceIngredientId`), recommandations                                         |
 | `MealSlot`         | créneau                  | mode `fixed`/`variable`, `autoAddToPlanner`, heure indicative, composants                                                                         |
@@ -90,16 +92,30 @@ ordre), `upsertSlot`, `removeSlot` (retire aussi le créneau de la règle des ma
 `formatQuantitySpec` (« environ 150 g cru », « 100 g minimum »), `formatTime` (« 12 h 30 »),
 libellés des unités, natures, états et catégories.
 
-À venir : conversions d'équivalences (phase 4), ajustement des portions de recettes et calcul des
-portions de matières grasses (phase 5), agrégation planning → courses (phase 8).
+`domain/equivalences/conversion.ts` (phase 4) — moteur d'équivalences :
+`referenceQuantity` (ligne → référence, ex. 30 g d'huile → 3 portions), `convertEquivalent`
+(ligne → ligne via la référence), `proportionalRatio`. Résultat typé
+`converted` (`method` : `exact` si valeurs du tableau, `proportional` sinon) ou
+`unavailable` (`invalid-quantity`, `unknown-row`, `incompatible-unit`, `not-in-table`).
+`domain/equivalences/references.ts` : résolution des rattachements, libellés des familles,
+contrôle de cohérence ingrédient ↔ ligne (`refIssue`).
+
+`domain/ingredients/library.ts` (phase 4) : `normalizeText` (sans accents/ligatures),
+`filterIngredients`, `sortByName` (collation française), `validateIngredient`,
+`shoppingCategoryOf` (rayon saisi ou rayon par défaut de la catégorie), `findIngredientUsages`.
+
+À venir : ajustement des portions de recettes et calcul des portions de matières grasses
+(phase 5), agrégation planning → courses (phase 8).
 
 ### Données de démarrage (`src/data/seeds`)
 
-| Seed                    | Contenu                                                                                                                                                                                                       |
-| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `equivalence-tables` v1 | Les 5 tables du carnet (protides, glucides, lipides, laitiers, fruits), transcrites telles quelles                                                                                                            |
-| `base-ingredients` v1   | 7 ingrédients des repas fixes et de la règle des matières grasses (gainer, oléagineux, crème de riz, fromage blanc 0 %, flocons d'avoine, lait végétal sans sucre, huile d'olive), sans valeur nutritionnelle |
-| `pdm6-plan` v1          | Programme PDM6 : 5 créneaux, règle des matières grasses (déjeuner et dîner, 3 portions, huile d'olive), recommandations                                                                                       |
+| Seed                         | Contenu                                                                                                                                                                                                       |
+| ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `equivalence-tables` v1      | Les 5 tables du carnet (protides, glucides, lipides, laitiers, fruits), transcrites telles quelles                                                                                                            |
+| `base-ingredients` v1        | 7 ingrédients des repas fixes et de la règle des matières grasses (gainer, oléagineux, crème de riz, fromage blanc 0 %, flocons d'avoine, lait végétal sans sucre, huile d'olive), sans valeur nutritionnelle |
+| `pdm6-plan` v1               | Programme PDM6 : 5 créneaux, règle des matières grasses (déjeuner et dîner, 3 portions, huile d'olive), recommandations                                                                                       |
+| `cleanup-generic-starter` v1 | Retire une liste générique provisoire (présente quelques minutes en développement), uniquement pour les entrées non modifiées                                                                                 |
+| `personal-ingredients` v1    | 45 ingrédients habituels du Product Owner (liste de courses type), avec rayons et rattachements évidents au carnet                                                                                            |
 
 Identifiants stables `seed:<type>:<clé>` ; un test vérifie l'intégrité des références
 (tables, lignes, ingrédients, substitutions) et l'alignement des valeurs sur les références.
@@ -179,22 +195,25 @@ Identifiants stables `seed:<type>:<clé>` ; un test vérifie l'intégrité des r
 
 ## 8. Journal des décisions techniques
 
-| Date       | Décision                                                            | Raison                                                                                    |
-| ---------- | ------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
-| 2026-11-27 | Projet créé manuellement (pas de `create-vite`)                     | Contrôle de la configuration, répertoire initial vide                                     |
-| 2026-11-27 | `idb` pour IndexedDB                                                | API à promesses typée, très légère ; l'API brute est verbeuse et sujette aux erreurs      |
-| 2026-11-27 | `sass-embedded` plutôt que `sass`                                   | Compilateur Dart natif, plus rapide, recommandé par Vite                                  |
-| 2026-11-27 | CSS Modules + variables CSS                                         | Styles isolés par composant ; thème modifiable à l'exécution                              |
-| 2026-11-27 | `createBrowserRouter`                                               | Mode recommandé ; compatible PWA et Capacitor (à revalider en phase Capacitor)            |
-| 2026-11-27 | Pas de gestionnaire d'état global                                   | Pas de besoin identifié à ce stade                                                        |
-| 2026-11-27 | Pages rangées par module (`features/`)                              | Modules autonomes, pas de dossier `pages/`                                                |
-| 2026-11-27 | Révision UX : 3 espaces + espace personnel                          | Regroupement par besoin utilisateur ; modules métier inchangés dans le code               |
-| 2026-11-27 | Vues internes = routes imbriquées                                   | URL directes, retour arrière, état actif fiable sans état local                           |
-| 2026-11-27 | Navigation dans le header dès 768 px (plus de sidebar)              | Trois entrées seulement : une sidebar serait surdimensionnée                              |
-| 2026-11-27 | Feuille modale sur `<dialog>` natif                                 | Focus piégé, Échap et fond gérés par le navigateur, sans dépendance                       |
-| 2026-11-27 | Saisie numérique en texte + `parseDecimal`                          | `type="number"` refuse la virgule selon les navigateurs ; clavier décimal via `inputMode` |
-| 2026-11-27 | Contexte React pour le stockage, sans gestionnaire d'état           | Besoin limité à l'accès aux repositories ; `useAsync` couvre les chargements              |
-| 2026-11-27 | Catalogue `/design` en développement uniquement                     | Validation visuelle des composants sans alourdir l'application                            |
-| 2026-11-27 | Tables d'équivalences et ingrédients de base chargés dès la phase 3 | Le programme y fait référence ; l'interface et le moteur de conversion restent en phase 4 |
-| 2026-11-27 | Nouveaux aliments du programme en saisie libre                      | Le choix d'un ingrédient de la bibliothèque arrivera avec la phase 4                      |
-| 2026-11-27 | Formulaires montés à l'ouverture de la feuille (clé par élément)    | État du formulaire toujours réinitialisé, sans effet de synchronisation                   |
+| Date       | Décision                                                                             | Raison                                                                                    |
+| ---------- | ------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------- |
+| 2026-11-27 | Projet créé manuellement (pas de `create-vite`)                                      | Contrôle de la configuration, répertoire initial vide                                     |
+| 2026-11-27 | `idb` pour IndexedDB                                                                 | API à promesses typée, très légère ; l'API brute est verbeuse et sujette aux erreurs      |
+| 2026-11-27 | `sass-embedded` plutôt que `sass`                                                    | Compilateur Dart natif, plus rapide, recommandé par Vite                                  |
+| 2026-11-27 | CSS Modules + variables CSS                                                          | Styles isolés par composant ; thème modifiable à l'exécution                              |
+| 2026-11-27 | `createBrowserRouter`                                                                | Mode recommandé ; compatible PWA et Capacitor (à revalider en phase Capacitor)            |
+| 2026-11-27 | Pas de gestionnaire d'état global                                                    | Pas de besoin identifié à ce stade                                                        |
+| 2026-11-27 | Pages rangées par module (`features/`)                                               | Modules autonomes, pas de dossier `pages/`                                                |
+| 2026-11-27 | Révision UX : 3 espaces + espace personnel                                           | Regroupement par besoin utilisateur ; modules métier inchangés dans le code               |
+| 2026-11-27 | Vues internes = routes imbriquées                                                    | URL directes, retour arrière, état actif fiable sans état local                           |
+| 2026-11-27 | Navigation dans le header dès 768 px (plus de sidebar)                               | Trois entrées seulement : une sidebar serait surdimensionnée                              |
+| 2026-11-27 | Feuille modale sur `<dialog>` natif                                                  | Focus piégé, Échap et fond gérés par le navigateur, sans dépendance                       |
+| 2026-11-27 | Saisie numérique en texte + `parseDecimal`                                           | `type="number"` refuse la virgule selon les navigateurs ; clavier décimal via `inputMode` |
+| 2026-11-27 | Contexte React pour le stockage, sans gestionnaire d'état                            | Besoin limité à l'accès aux repositories ; `useAsync` couvre les chargements              |
+| 2026-11-27 | Catalogue `/design` en développement uniquement                                      | Validation visuelle des composants sans alourdir l'application                            |
+| 2026-11-27 | Tables d'équivalences et ingrédients de base chargés dès la phase 3                  | Le programme y fait référence ; l'interface et le moteur de conversion restent en phase 4 |
+| 2026-11-27 | Aliments du programme : saisie libre, ingrédient ou famille d'équivalences (phase 4) | Les repas fixes visent des ingrédients précis ; les repas variables, des familles         |
+| 2026-11-27 | Fiche ingrédient en page dédiée (`/bibliotheque/ingredients/:id`)                    | URL partageable, retour arrière ; l'onglet Bibliothèque reste actif                       |
+| 2026-11-27 | Conversion par la colonne de référence, proportionnelle seulement à rapport constant | Applique les décisions validées sans inventer d'extrapolation                             |
+| 2026-11-27 | Rayons par défaut issus de la liste de courses du Product Owner                      | Ordre du parcours en magasin réel                                                         |
+| 2026-11-27 | Formulaires montés à l'ouverture de la feuille (clé par élément)                     | État du formulaire toujours réinitialisé, sans effet de synchronisation                   |

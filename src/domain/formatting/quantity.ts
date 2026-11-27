@@ -15,6 +15,7 @@ export const UNIT_LABELS: Record<Unit, string> = {
   unit: 'Unités',
   portion: 'Portions',
   tbsp: 'Cuillères à soupe',
+  tsp: 'Cuillères à café',
 };
 
 export const QUANTITY_KIND_LABELS: Record<QuantityKind, string> = {
@@ -46,6 +47,36 @@ export const INGREDIENT_CATEGORY_LABELS: Record<IngredientCategory, string> = {
   other: 'Autres',
 };
 
+/** Rayons de la liste de courses, dans l'ordre du parcours en magasin (liste du Product Owner). */
+export const SHOPPING_CATEGORIES = [
+  'Viandes et poissons',
+  'Féculents et céréales',
+  'Légumes',
+  'Fruits',
+  'Produits laitiers',
+  'Matières grasses et oléagineux',
+  'Sauces et condiments',
+  'Compléments alimentaires',
+  'Autres',
+] as const;
+
+/** Rayon par défaut de chaque catégorie d'ingrédient (modifiable ingrédient par ingrédient). */
+export const DEFAULT_SHOPPING_CATEGORY: Record<IngredientCategory, string> = {
+  'meat-poultry': 'Viandes et poissons',
+  'fish-seafood': 'Viandes et poissons',
+  eggs: 'Produits laitiers',
+  starches: 'Féculents et céréales',
+  legumes: 'Féculents et céréales',
+  vegetables: 'Légumes',
+  fruits: 'Fruits',
+  dairy: 'Produits laitiers',
+  fats: 'Matières grasses et oléagineux',
+  'nuts-seeds': 'Matières grasses et oléagineux',
+  'spices-condiments': 'Sauces et condiments',
+  supplements: 'Compléments alimentaires',
+  other: 'Autres',
+};
+
 /** Singulier jusqu'à 2 exclu, conformément à l'usage français (« 1,5 portion »). */
 function plural(amount: number, singular: string, pluralForm: string): string {
   return amount >= 2 ? pluralForm : singular;
@@ -63,6 +94,8 @@ function unitText(amount: number, unit: Unit): string {
       return plural(amount, 'portion', 'portions');
     case 'tbsp':
       return plural(amount, 'cuillère à soupe', 'cuillères à soupe');
+    case 'tsp':
+      return plural(amount, 'cuillère à café', 'cuillères à café');
   }
 }
 
