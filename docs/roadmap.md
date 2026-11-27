@@ -58,18 +58,27 @@ Légende : ✅ terminé et vérifié · 🚧 en cours · ⏳ à faire · ❓ en 
   composant, feuille (Échap, fond, boutons), toasts, création de la base IndexedDB réelle
 - ⏳ Direction artistique définitive (en attente — palette verte provisoire conservée)
 
-## Décisions en attente de validation (Product Owner)
+## Décisions validées (Product Owner, 2026-11-27)
 
-1. ✅ ~~Structure de navigation~~ — validée le 2026-11-27.
-2. ❓ **Règle des matières grasses** : créneaux concernés, et forme (portions à ajouter
-   automatiquement aux recettes ou simple rappel ?). Désactivée par défaut.
-3. ❓ **Féculents 150 g crus** : la conversion proportionnelle (150 g crus ≈ 450 g cuits,
-   ratio ×3 du tableau) est-elle admise pour toutes les lignes du tableau glucidique ?
-4. ❓ **Repas fixes** : ajout automatique au planning activé par défaut ?
-5. ❓ **Heures indicatives** des créneaux (pour « prochain repas » de la vue Aujourd'hui).
-6. ❓ **Pain non blanc en substitution** : quelle part des féculents peut-il remplacer ?
-7. ❓ **Semaine** : commence le lundi ?
-8. ❓ **Direction artistique** : palette verte provisoire, thème sombre automatique.
+Détail dans `docs/functional-specifications.md` § 2 et § 3.2.
+
+1. ✅ **Navigation** : 3 espaces + espace personnel.
+2. ✅ **Matières grasses** : déjeuner et dîner, 3 portions ; matières grasses de la recette
+   comptées, complément par une source par défaut modifiable (huile d'olive) ajouté aux
+   quantités et à la liste de courses.
+3. ✅ **Féculents** : 150 g crus ≈ 450 g cuits (rapport ×3) pour les lignes à rapport constant.
+4. ✅ **Repas fixes** : ajoutés automatiquement au planning.
+5. ✅ **Horaires** : 8 h · 12 h 30 · 16 h 30 · 20 h · 22 h, modifiables.
+6. ✅ **Pain non blanc** : gramme pour gramme avec les féculents crus, dans la limite prévue.
+7. ✅ **Semaine** : commence le lundi.
+
+## Décisions en attente
+
+1. ❓ **Direction artistique** : palette verte provisoire, thème sombre automatique.
+2. ❓ **Recette dépassant 3 portions de matières grasses** : proposition = signaler sans
+   rien retirer (à confirmer en phase 5).
+3. ❓ **Lignes glucidiques sans rapport constant** (légumineuses, marrons, biscottes) pour
+   150 g crus : à valider au cas par cas.
 
 ## Idées pour plus tard (hors V1)
 

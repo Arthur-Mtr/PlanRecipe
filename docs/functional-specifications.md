@@ -25,14 +25,40 @@ Programme modifiable, chargé par défaut au premier lancement (seed), jamais co
 | Dîner                    | variable     | identique au déjeuner                                                                                                                                                                                  |
 | Collation supplémentaire | fixe         | gainer 50 g (eau ou lait végétal sans sucre)                                                                                                                                                           |
 
-- Mode fixe : ingrédients prédéfinis, ajout automatique au planning si l'option est activée.
+- Mode fixe : ingrédients prédéfinis, **ajoutés automatiquement au planning** (validé ;
+  option désactivable par créneau).
 - Mode variable : choix d'une recette compatible dans le planning.
 - L'organisation (créneaux, modes, quantités) reste entièrement modifiable.
 
-### Matières grasses **[À valider]**
+### Horaires indicatifs (validé, modifiables)
 
-Environ 3 portions de matières grasses à ajouter par repas. Règle configurable, désactivée par
-défaut. Créneaux concernés et mode d'application à valider avant automatisation.
+Petit-déjeuner 8 h 00 · Déjeuner 12 h 30 · Collation 16 h 30 · Dîner 20 h 00 ·
+Collation supplémentaire 22 h 00. Utilisés pour déterminer le « prochain repas » ;
+modifiables pour chaque créneau dans le programme.
+
+### Semaine (validé)
+
+La semaine du planning commence le **lundi**.
+
+### Matières grasses (validé le 2026-11-27)
+
+- **Créneaux** : déjeuner et dîner (configurable). Le petit-déjeuner et les collations restent
+  tels que définis par le diététicien (ils contiennent déjà des oléagineux).
+- **Quantité** : 3 portions par repas concerné (configurable). Une portion est définie par la
+  table d'équivalences lipidiques (§ 3.3), ex. 10 g d'huile, 15 g de crème fraîche, 70 g d'avocat.
+- **Recette + complément** :
+  1. les matières grasses déjà présentes dans la recette sont converties en portions grâce à
+     la table lipidique et comptent dans le total ;
+  2. s'il manque des portions, l'application **complète avec une source par défaut**
+     (huile d'olive par défaut, modifiable dans le programme) ;
+  3. ce complément est **ajouté aux quantités du repas et à la liste de courses**.
+- **[À valider]** Si une recette dépasse 3 portions : rien n'est retiré automatiquement ;
+  l'écart est simplement signalé (comportement proposé, à confirmer en phase 5).
+
+### Pain non blanc (validé)
+
+Substitution **gramme pour gramme** avec les féculents crus (1 g de féculents crus = 1 g de
+pain), dans la limite de la quantité de féculents prévue (150 g au total par repas).
 
 ### Recommandations (indicateurs futurs, non prioritaires)
 
@@ -79,8 +105,12 @@ Substituts végétaux : < 4 % de glucides et ≥ 15 % de protéines. **Aucun gra
 | Biscottes/Wasas complètes  |    2 |   2,5 |     3 |     4 |
 
 Féculents : pâtes, riz, semoule, blé, boulgour, quinoa, maïs… **pesés crus, sauf tubercules.**
-Le tableau ne couvre pas 150 g crus : les conversions proportionnelles simples sont admises
-lorsqu'elles sont justifiées ; les extrapolations non évidentes sont **[À valider]**.
+Le tableau ne couvre pas 150 g crus. **Validé** : conversion approximative proportionnelle
+**150 g crus ≈ 450 g cuits** (rapport ×3) pour les lignes dont le rapport est constant :
+féculents cuits, pommes de terre cuites, patates douces cuites ; et 1 g pour 1 g pour les lignes
+identiques aux féculents crus (purée en flocons, farine, pain non blanc, muesli, pain de mie
+complet). Les lignes sans rapport constant (légumineuses cuites, marrons/châtaignes,
+biscottes) ne sont **pas extrapolées automatiquement** **[À valider au cas par cas]**.
 
 ### 3.3 Lipides (1 portion)
 
