@@ -115,8 +115,7 @@ Légende : ✅ terminé et vérifié · 🚧 en cours · ⏳ à faire · ❓ en 
 - ✅ Accompagnements de recette (yaourt, fruit au choix) comptés dans la conformité ;
   éditables dans l'éditeur
 - ✅ Conseils complets du diététicien ajoutés aux recommandations du programme
-- ✅ Les 6 recettes sont conformes ; seuls les légumes des fajitas (poivrons à la pièce)
-  restent « non vérifiables »
+- ✅ Les 6 recettes sont entièrement conformes (légumes passés en grammes, oignon compris)
 - ✅ Vérifications : typecheck, lint, 241 tests, build ; contrôle visuel
 
 ## Décisions validées (Product Owner, 2026-11-27)
@@ -147,8 +146,9 @@ Détail dans `docs/functional-specifications.md` § 2 et § 3.2.
 6. ✅ ~~Huiles~~ : en grammes (carnet de recettes) ; aucune conversion g ↔ ml.
 7. ❓ **Tolérances de conformité** (proposées) : ±2 % pour une quantité fixe, ±10 % pour
    « environ ».
-8. ❓ **Légumes comptés à la pièce** (poivrons, oignons) : poids moyen à définir pour vérifier
-   le minimum de 100 g, ou laisser « non vérifiable ».
+8. ✅ **Légumes en grammes** (décision du Product Owner) : tous les légumes des recettes sont
+   pesés, oignon compris, et comptent dans les 100 g minimum par repas. Poids provisoires
+   (poivron 150 g, oignon 100 g) à ajuster après pesée dans l’éditeur.
 9. ❓ **Graines de sésame** comptées comme oléagineux (15 g = 1 portion), d'après le carnet de
    recettes — à confirmer.
 

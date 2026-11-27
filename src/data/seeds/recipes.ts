@@ -49,6 +49,9 @@ function lines(
 const OLIVE_OIL = INGREDIENT_IDS.oliveOil;
 const TO_TASTE = { notes: 'Selon les goûts' };
 const GARLIC_CLOVES = { notes: 'Gousses' };
+/** Légumes pesés (choix du Product Owner) : poids moyens provisoires, à ajuster après pesée. */
+const ONION = { notes: '1 oignon moyen (poids à ajuster)' };
+const PEPPER = { notes: '1 poivron moyen (poids à ajuster)' };
 const SALT_PEPPER: [string, undefined, RecipeIngredientRole, LineOptions][] = [
   [ingredientId('salt'), undefined, 'secondary', TO_TASTE],
   [ingredientId('pepper'), undefined, 'secondary', TO_TASTE],
@@ -99,7 +102,7 @@ export const NOTEBOOK_RECIPES: readonly Recipe[] = [
       [ingredientId('mushrooms'), grams(250), 'main'],
       [ingredientId('light-cream'), grams(120), 'main'],
       [OLIVE_OIL, grams(20), 'main'],
-      [ingredientId('onions'), units(1), 'secondary'],
+      [ingredientId('onions'), grams(100), 'secondary', ONION],
       [ingredientId('garlic'), units(2), 'secondary', GARLIC_CLOVES],
       [ingredientId('parsley'), tbsp(1), 'secondary'],
       ...SALT_PEPPER,
@@ -132,7 +135,7 @@ export const NOTEBOOK_RECIPES: readonly Recipe[] = [
       [OLIVE_OIL, grams(40), 'main', { notes: '20 g pour la sauce, 20 g pour les pâtes' }],
       [ingredientId('butter'), grams(20), 'main'],
       [ingredientId('parmesan'), grams(30), 'main', { notes: '15 g par portion' }],
-      [ingredientId('onions'), units(1), 'secondary'],
+      [ingredientId('onions'), grams(100), 'secondary', ONION],
       [ingredientId('garlic'), units(2), 'secondary', GARLIC_CLOVES],
       [ingredientId('basil'), tsp(1), 'secondary'],
       [ingredientId('oregano'), tsp(1), 'secondary'],
@@ -193,13 +196,13 @@ export const NOTEBOOK_RECIPES: readonly Recipe[] = [
     ingredients: lines('chicken-fajitas', [
       [ingredientId('chicken-breast'), grams(300, 'raw'), 'main'],
       [ingredientId('wholewheat-tortillas'), grams(300), 'main'],
-      [ingredientId('red-bell-pepper'), units(1), 'main'],
-      [ingredientId('yellow-bell-pepper'), units(1), 'main'],
+      [ingredientId('red-bell-pepper'), grams(150), 'main', PEPPER],
+      [ingredientId('yellow-bell-pepper'), grams(150), 'main', PEPPER],
       [ingredientId('avocado'), grams(140), 'main', { notes: 'Poids de chair' }],
       [OLIVE_OIL, grams(20), 'main'],
       [ingredientId('light-cream'), grams(60), 'main'],
       [ingredientId('grated-emmental'), grams(60), 'main'],
-      [ingredientId('onions'), units(1), 'secondary'],
+      [ingredientId('onions'), grams(100), 'secondary', ONION],
       [ingredientId('garlic'), units(2), 'secondary', GARLIC_CLOVES],
       [ingredientId('lime'), units(1), 'secondary'],
       [ingredientId('paprika'), tsp(2), 'secondary'],
@@ -234,7 +237,7 @@ export const NOTEBOOK_RECIPES: readonly Recipe[] = [
       [ingredientId('carrots'), grams(150), 'main'],
       [ingredientId('coconut-milk-15'), grams(120), 'main'],
       [OLIVE_OIL, grams(20), 'main'],
-      [ingredientId('onions'), units(1), 'secondary'],
+      [ingredientId('onions'), grams(100), 'secondary', ONION],
       [ingredientId('garlic'), units(2), 'secondary', GARLIC_CLOVES],
       [ingredientId('fresh-ginger'), grams(10), 'secondary'],
       [ingredientId('curry'), tsp(2), 'secondary'],

@@ -115,9 +115,9 @@ export const STARTER_INGREDIENTS: readonly Ingredient[] = [
   starter('zucchini', 'Courgettes', 'vegetables'),
   starter('cherry-tomatoes', 'Tomates cerises', 'vegetables'),
   starter('tomato-pulp', 'Pulpe de tomates', 'vegetables'),
-  starter('red-bell-pepper', 'Poivron rouge', 'vegetables', { units: ['unit', 'g'] }),
-  starter('yellow-bell-pepper', 'Poivron jaune', 'vegetables', { units: ['unit', 'g'] }),
-  starter('onions', 'Oignons', 'vegetables', { units: ['unit', 'g'] }),
+  starter('red-bell-pepper', 'Poivron rouge', 'vegetables', { units: ['g', 'unit'] }),
+  starter('yellow-bell-pepper', 'Poivron jaune', 'vegetables', { units: ['g', 'unit'] }),
+  starter('onions', 'Oignons', 'vegetables', { units: ['g', 'unit'] }),
   starter('garlic', 'Ail', 'spices-condiments', {
     units: ['unit', 'g'],
     aisle: 'Légumes',

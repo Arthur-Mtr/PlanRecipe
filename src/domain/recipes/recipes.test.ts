@@ -88,19 +88,35 @@ describe('Analyse des recettes du carnet (par portion)', () => {
     expect(summary(bare).status('fruit')).toBe('below');
   });
 
-  it('rend toutes les recettes du carnet conformes (seuls les légumes à la pièce restent à vérifier)', () => {
+  it('rend les six recettes du carnet entièrement conformes au programme', () => {
     for (const r of NOTEBOOK_RECIPES) {
       const nonCompliant = summary(r)
         .analysis.checks.filter((c) => c.status !== 'ok')
         .map((c) => c.key);
-      expect(nonCompliant, r.name).toEqual(r.id === RECIPE_IDS.fajitas ? ['vegetables'] : []);
+      expect(nonCompliant, r.name).toEqual([]);
     }
   });
 
-  it('compte les légumes en grammes et signale ceux comptés à la pièce', () => {
-    expect(summary(recipe(RECIPE_IDS.bolognese)).total('vegetables')).toBe(275);
-    expect(summary(recipe(RECIPE_IDS.curry)).status('vegetables')).toBe('ok');
-    expect(summary(recipe(RECIPE_IDS.fajitas)).status('vegetables')).toBe('unknown');
+  it('compte tous les légumes en grammes, oignon compris (≥ 100 g par repas)', () => {
+    // Bolognaise : 150 g de carottes + 400 g de pulpe + 100 g d'oignon, pour 2 repas.
+    expect(summary(recipe(RECIPE_IDS.bolognese)).total('vegetables')).toBe(325);
+    // Fajitas : 2 poivrons (2 × 150 g) + 1 oignon (100 g), pour 2 repas.
+    expect(summary(recipe(RECIPE_IDS.fajitas)).total('vegetables')).toBe(200);
+    expect(summary(recipe(RECIPE_IDS.fajitas)).status('vegetables')).toBe('ok');
+  });
+
+  it('signale encore un légume compté à la pièce (poids inconnu)', () => {
+    const base = recipe(RECIPE_IDS.fajitas);
+    const byUnit: Recipe = {
+      ...base,
+      ingredients: base.ingredients.map((line) =>
+        line.ingredientId === seedId('ingredient', 'red-bell-pepper')
+          ? { ...line, quantity: { amount: 1, unit: 'unit' } }
+          : line,
+      ),
+    };
+    const vegetables = summary(byUnit).analysis.checks.find((c) => c.key === 'vegetables');
+    expect(vegetables?.contributions.some((c) => c.issue?.includes('pièce'))).toBe(true);
   });
 });
 

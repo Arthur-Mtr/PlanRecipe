@@ -245,7 +245,8 @@ Les deux vues exploitent les **mêmes données** (repas planifiés) : un seul sy
 - **Conformité au programme** (par portion, comparée au premier repas « recette au choix ») :
   - viande/poisson/œufs, féculents, laitage, fruit, matières grasses : quantités ramenées à la
     référence du carnet par le moteur d'équivalences ;
-  - légumes : somme des légumes en grammes (ceux comptés à la pièce sont signalés) ;
+  - légumes : somme des légumes en grammes, oignon compris ; les légumes sont saisis en
+    grammes (choix du Product Owner) — un légume encore compté à la pièce est signalé ;
   - matières grasses : portions de la recette, complément proposé avec la source par défaut ;
   - statuts : Conforme, À compléter, Au-dessus, Non vérifiable (avec la raison) ;
   - tolérances proposées : ±2 % (quantité fixe), ±10 % (« environ ») — à valider.

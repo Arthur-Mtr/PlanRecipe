@@ -1,4 +1,5 @@
 import { insertMissing, updateIfUnmodified, type Seed } from '@/services/storage';
+import { seedId } from '@/utils/id';
 import { EQUIVALENCE_TABLES } from './equivalence-tables';
 import { SEED_DATE } from './helpers';
 import { SEED_INGREDIENTS } from './ingredients';
@@ -73,6 +74,20 @@ export const SEEDS: readonly Seed[] = [
     id: 'recipe-notebook-dietitian-check',
     version: 1,
     apply: (storage) => updateIfUnmodified(storage, 'recipes', NOTEBOOK_RECIPES, SEED_DATE),
+  },
+  {
+    // Légumes pesés en grammes (choix du Product Owner) : poivrons et oignons des recettes,
+    // unité par défaut en grammes — éléments non modifiés uniquement.
+    id: 'vegetables-in-grams',
+    version: 1,
+    apply: async (storage) => {
+      const keys = ['red-bell-pepper', 'yellow-bell-pepper', 'onions'].map((key) =>
+        seedId('ingredient', key),
+      );
+      const vegetables = STARTER_INGREDIENTS.filter((i) => keys.includes(i.id));
+      await updateIfUnmodified(storage, 'ingredients', vegetables, SEED_DATE);
+      await updateIfUnmodified(storage, 'recipes', NOTEBOOK_RECIPES, SEED_DATE);
+    },
   },
   {
     // Conseils complets de la fiche du diététicien — programme non modifié uniquement.
