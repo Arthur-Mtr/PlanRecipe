@@ -57,9 +57,17 @@ describe('Bibliothèque › Recettes', () => {
 
     const steps = screen.getByRole('heading', { name: 'Préparation' }).nextElementSibling;
     expect(steps?.querySelectorAll('li')).toHaveLength(8);
-    const sides = screen.getByRole('list', { name: 'Accompagnements' });
-    expect(within(sides).getByText('Yaourt nature').closest('li')).toHaveTextContent('125 g');
-    expect(within(sides).getByText('Fruit au choix').closest('li')).toHaveTextContent('1 portion');
+    // Le dessert est affiché dans la section Ingrédients, pour la recette entière (2 portions).
+    const dessert = screen.getByRole('list', { name: 'Dessert' });
+    expect(
+      screen.getByRole('heading', { name: 'Ingrédients' }).closest('section'),
+    ).toContainElement(dessert);
+    expect(within(dessert).getByText('Yaourt nature').closest('li')).toHaveTextContent(
+      /125 g par repas.*250 g$/,
+    );
+    expect(within(dessert).getByText('Fruit au choix').closest('li')).toHaveTextContent(
+      /1 portion par repas.*2 portions$/,
+    );
   });
 
   it('affiche les quantités pour une portion', async () => {
@@ -68,7 +76,14 @@ describe('Bibliothèque › Recettes', () => {
     expect(within(list).getByText('Blanc de poulet').closest('li')).toHaveTextContent('300 g cru');
     await userEvent.click(screen.getByRole('checkbox', { name: 'Pour 1 portion' }));
     expect(within(list).getByText('Blanc de poulet').closest('li')).toHaveTextContent('150 g cru');
-    expect(within(list).getByText('Sel').closest('li')).toHaveTextContent('Selon les goûts');
+    expect(within(list).getByText('Sel').closest('li')).toHaveTextContent(/^SelSelon les goûts$/);
+    const dessert = screen.getByRole('list', { name: 'Dessert' });
+    expect(within(dessert).getByText('Yaourt nature').closest('li')).toHaveTextContent(
+      /^Yaourt nature125 g$/,
+    );
+    expect(within(dessert).getByText('Fruit au choix').closest('li')).toHaveTextContent(
+      '1 portion',
+    );
   });
 
   it('adapte une recette au programme et l’enregistre', async () => {
@@ -163,7 +178,7 @@ describe('Édition de recette', () => {
     // La bolognaise a déjà 1 fruit au choix : on en ajoute un second via l'éditeur, puis on
     // vérifie qu'il est enregistré et compté (2 portions de fruit).
     renderAt(`${recipePath(RECIPE_IDS.bolognese)}/modifier`);
-    await userEvent.click(await screen.findByRole('button', { name: 'Ajouter un accompagnement' }));
+    await userEvent.click(await screen.findByRole('button', { name: 'Ajouter au dessert' }));
     await userEvent.selectOptions(
       screen.getByRole('combobox', { name: 'Type' }),
       'Au choix dans une famille (ex. fruit)',
@@ -171,7 +186,7 @@ describe('Édition de recette', () => {
     await userEvent.selectOptions(screen.getByRole('combobox', { name: 'Famille' }), 'Fruits');
     await userEvent.click(screen.getByRole('button', { name: 'Enregistrer' }));
 
-    const sides = screen.getByRole('list', { name: 'Accompagnements' });
+    const sides = screen.getByRole('list', { name: 'Dessert' });
     expect(within(sides).getAllByText('Fruits au choix')).toHaveLength(1);
     await userEvent.click(screen.getByRole('button', { name: 'Enregistrer la recette' }));
 

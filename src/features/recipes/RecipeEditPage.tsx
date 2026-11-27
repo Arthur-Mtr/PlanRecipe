@@ -19,6 +19,7 @@ import {
 import { formatQuantity } from '@/domain/formatting/quantity';
 import type { Recipe, RecipeAccompaniment, RecipeIngredient } from '@/domain/models';
 import { validateRecipe } from '@/domain/recipes/library';
+import { scaleQuantity } from '@/domain/recipes/quantities';
 import type { AnalysisContext } from '@/domain/recipes/program-check';
 import { createId } from '@/utils/id';
 import { parseDecimal } from '@/utils/number';
@@ -263,7 +264,7 @@ function RecipeForm({ recipe, context, onSave, onDelete }: RecipeFormProps) {
         <section className={styles.section} aria-labelledby="edit-sides-title">
           <div className={styles.sectionHeader}>
             <h2 id="edit-sides-title" className={styles.sectionTitle}>
-              Avec chaque portion
+              Dessert
             </h2>
             <Button
               size="sm"
@@ -273,16 +274,19 @@ function RecipeForm({ recipe, context, onSave, onDelete }: RecipeFormProps) {
                 setEditingSide('new');
               }}
             >
-              Ajouter un accompagnement
+              Ajouter au dessert
             </Button>
           </div>
           {sides.length > 0 ? (
-            <List label="Accompagnements">
+            <List label="Dessert">
               {sides.map((side) => (
                 <ListItem
                   key={side.id}
                   title={side.label}
-                  trailing={formatQuantity(side.quantityPerPortion)}
+                  subtitle={`${formatQuantity(side.quantityPerPortion)} par repas`}
+                  trailing={formatQuantity(
+                    scaleQuantity(side.quantityPerPortion, Math.max(1, servingsValue)),
+                  )}
                   onClick={() => {
                     setEditingSide(side);
                   }}
@@ -291,7 +295,7 @@ function RecipeForm({ recipe, context, onSave, onDelete }: RecipeFormProps) {
             </List>
           ) : (
             <p className={styles.muted}>
-              Laitage, fruit… servis en plus du plat : ils comptent dans la conformité.
+              Laitage, fruit… servis avec le plat : ils comptent dans la conformité au programme.
             </p>
           )}
         </section>

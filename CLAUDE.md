@@ -124,7 +124,7 @@ Alias d'import : `@/` → `src/`.
 - Références du Product Owner : `docs/reference/` (liste de courses type, carnet de recettes et
   sa rotation hebdomadaire). Le carnet diététique (PDF personnel) a été vérifié mais **n'est pas
   stocké** : ne jamais copier dans le dépôt de données identifiantes (noms, téléphone).
-- Recettes : les desserts (laitage, fruit) sont des **accompagnements** structurés
+- Recettes : les desserts (laitage, fruit) sont des **accompagnements** structurés, affichés dans le groupe « Dessert » des ingrédients
   (`Recipe.accompaniments`), pas du texte ; tubercules pesés cuits.
 - **Programme** : opérations pures dans `domain/nutrition-plan/editing.ts` ; affichage des
   quantités via `domain/formatting/quantity.ts` (ne jamais formater une quantité à la main).

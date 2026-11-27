@@ -18,7 +18,7 @@ import { formatQuantity } from '@/domain/formatting/quantity';
 import { proposeAdaptation } from '@/domain/recipes/adaptation';
 import { duplicateRecipe, recipeDuration } from '@/domain/recipes/library';
 import { analyzeRecipe } from '@/domain/recipes/program-check';
-import { perPortion } from '@/domain/recipes/quantities';
+import { perPortion, scaleQuantity } from '@/domain/recipes/quantities';
 import { createId } from '@/utils/id';
 import { ProgramCheckCard } from './ProgramCheckCard';
 import { useRecipeLibrary } from './useRecipeLibrary';
@@ -119,7 +119,10 @@ export function RecipeDetailPage() {
               line.quantity && onePortion
                 ? perPortion(line.quantity, recipe.servings)
                 : line.quantity;
-            const details = [line.optional ? 'Facultatif' : undefined, line.notes]
+            // La remarque « Selon les goûts » doublonnerait la quantité affichée à droite.
+            const note =
+              !line.quantity && line.notes === 'Selon les goûts' ? undefined : line.notes;
+            const details = [line.optional ? 'Facultatif' : undefined, note]
               .filter(Boolean)
               .join(' · ');
             return (
@@ -132,6 +135,31 @@ export function RecipeDetailPage() {
             );
           })}
         </List>
+        {(recipe.accompaniments?.length ?? 0) > 0 && (
+          <>
+            <h3 id="dessert-title" className={styles.subsectionTitle}>
+              Dessert
+            </h3>
+            <List label="Dessert">
+              {recipe.accompaniments?.map((side) => {
+                const whole = !onePortion && recipe.servings > 1;
+                const quantity = whole
+                  ? scaleQuantity(side.quantityPerPortion, recipe.servings)
+                  : side.quantityPerPortion;
+                return (
+                  <ListItem
+                    key={side.id}
+                    title={side.label}
+                    subtitle={
+                      whole ? `${formatQuantity(side.quantityPerPortion)} par repas` : undefined
+                    }
+                    trailing={formatQuantity(quantity)}
+                  />
+                );
+              })}
+            </List>
+          </>
+        )}
       </section>
 
       {recipe.steps.length > 0 && (
@@ -144,23 +172,6 @@ export function RecipeDetailPage() {
               <li key={`${String(index)}-${step}`}>{step}</li>
             ))}
           </ol>
-        </section>
-      )}
-
-      {(recipe.accompaniments?.length ?? 0) > 0 && (
-        <section className={styles.section} aria-labelledby="sides-title">
-          <h2 id="sides-title" className={styles.sectionTitle}>
-            Avec chaque portion
-          </h2>
-          <List label="Accompagnements">
-            {recipe.accompaniments?.map((side) => (
-              <ListItem
-                key={side.id}
-                title={side.label}
-                trailing={formatQuantity(side.quantityPerPortion)}
-              />
-            ))}
-          </List>
         </section>
       )}
 

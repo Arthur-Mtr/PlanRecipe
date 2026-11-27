@@ -234,10 +234,11 @@ Les deux vues exploitent les **mêmes données** (repas planifiés) : un seul sy
   « Selon les goûts » = ligne sans quantité. Unités : g, ml, unité, portion, c. à soupe,
   c. à café, pincée. Comme le veut le carnet, féculents pesés crus **sauf tubercules**
   (pommes de terre, patates douces) pesés cuits ; le poids cru à l'achat figure en remarque.
-- **Accompagnements** (« avec chaque portion ») : éléments servis en plus du plat, comptés
-  dans la conformité : un ingrédient précis (ex. yaourt nature 125 g) ou « au choix » dans une
-  famille du carnet (ex. 1 portion de fruit au choix). Ils serviront au planning et aux courses
-  (« Fruits au choix — N portions »).
+- **Dessert** (accompagnements) : éléments servis avec le plat, comptés dans la conformité :
+  un ingrédient précis (ex. yaourt nature 125 g par repas) ou « au choix » dans une famille du
+  carnet (ex. 1 portion de fruit au choix). Affichés dans la section Ingrédients, groupe
+  « Dessert », en quantité pour la recette entière (avec la quantité par repas), ou pour
+  1 portion. Ils serviront au planning et aux courses (« Fruits au choix — N portions »).
 - **Rôle** de chaque ingrédient : _principal_ (ajustable au programme : viande, poisson,
   féculents, légumes, matières grasses, fromage) ou _secondaire_ (quantité fixe : aromates,
   épices, sauces, agrumes).

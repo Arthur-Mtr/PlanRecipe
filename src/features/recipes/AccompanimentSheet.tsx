@@ -30,7 +30,7 @@ const KIND_OPTIONS: { value: Kind; label: string }[] = [
   { value: 'equivalence', label: 'Au choix dans une famille (ex. fruit)' },
 ];
 
-/** Ajout ou modification d'un accompagnement servi avec chaque portion (laitage, fruit…). */
+/** Ajout ou modification d'un élément du dessert, servi avec chaque portion (laitage, fruit…). */
 export function AccompanimentSheet({
   accompaniment,
   ingredients,
@@ -98,7 +98,7 @@ export function AccompanimentSheet({
     <Sheet
       open
       onClose={onClose}
-      title={accompaniment ? `Modifier « ${accompaniment.label} »` : 'Ajouter un accompagnement'}
+      title={accompaniment ? `Modifier « ${accompaniment.label} »` : 'Ajouter au dessert'}
       footer={
         <>
           <Button variant="secondary" onClick={onClose}>
@@ -161,7 +161,7 @@ export function AccompanimentSheet({
       {accompaniment && onDelete && (
         <div className={styles.danger}>
           <ConfirmButton
-            label="Retirer cet accompagnement"
+            label="Retirer du dessert"
             confirmLabel="Confirmer le retrait"
             onConfirm={() => {
               onDelete(accompaniment.id);
