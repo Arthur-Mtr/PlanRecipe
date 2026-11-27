@@ -1,0 +1,93 @@
+import { act, render, screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { createMemoryRouter, RouterProvider } from 'react-router';
+import { describe, expect, it } from 'vitest';
+import { routes } from './routes';
+
+function renderAt(path: string) {
+  const router = createMemoryRouter(routes, { initialEntries: [path] });
+  render(<RouterProvider router={router} />);
+  return router;
+}
+
+const mobileNav = () => screen.getByRole('navigation', { name: 'Navigation principale (mobile)' });
+
+describe('Navigation', () => {
+  it("ouvre par défaut le Planning, vue Aujourd'hui", () => {
+    const router = renderAt('/');
+    expect(router.state.location.pathname).toBe('/planning/aujourdhui');
+    expect(screen.getByRole('heading', { level: 1, name: 'Planning' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 2, name: "Aujourd'hui" })).toBeInTheDocument();
+  });
+
+  it('propose exactement trois onglets principaux, sans menu « Plus »', () => {
+    renderAt('/');
+    const links = within(mobileNav()).getAllByRole('link');
+    expect(links.map((l) => l.textContent)).toEqual(['Planning', 'Bibliothèque', 'Courses']);
+    expect(screen.queryByText('Plus')).not.toBeInTheDocument();
+  });
+
+  it.each([
+    ['/planning/aujourdhui', 'Planning', "Aujourd'hui"],
+    ['/planning/semaine', 'Planning', 'Semaine'],
+    ['/bibliotheque/recettes', 'Bibliothèque', 'Recettes'],
+    ['/bibliotheque/ingredients', 'Bibliothèque', 'Ingrédients'],
+    ['/courses/achats', 'Courses', 'À acheter'],
+    ['/courses/inventaire', 'Courses', 'À la maison'],
+  ])('affiche la vue %s', (path, space, view) => {
+    renderAt(path);
+    expect(screen.getByRole('heading', { level: 1, name: space })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 2, name: view })).toBeInTheDocument();
+    // L'onglet principal et le segment correspondants sont marqués actifs.
+    expect(within(mobileNav()).getByRole('link', { name: space })).toHaveAttribute(
+      'aria-current',
+      'page',
+    );
+    expect(screen.getByRole('link', { name: view })).toHaveAttribute('aria-current', 'page');
+  });
+
+  it.each([
+    ['/planning', '/planning/aujourdhui'],
+    ['/bibliotheque', '/bibliotheque/recettes'],
+    ['/courses', '/courses/achats'],
+  ])('redirige %s vers sa vue par défaut', (path, expected) => {
+    expect(renderAt(path).state.location.pathname).toBe(expected);
+  });
+
+  it.each([
+    ['/recettes', '/bibliotheque/recettes'],
+    ['/ingredients', '/bibliotheque/ingredients'],
+    ['/inventaire', '/courses/inventaire'],
+    ['/plus', '/planning/aujourdhui'],
+  ])("redirige l'ancienne URL %s", (path, expected) => {
+    expect(renderAt(path).state.location.pathname).toBe(expected);
+  });
+
+  it('donne accès au programme alimentaire depuis le header', async () => {
+    const router = renderAt('/');
+    await userEvent.click(
+      screen.getByRole('link', { name: 'Espace personnel : programme alimentaire' }),
+    );
+    expect(router.state.location.pathname).toBe('/programme');
+    expect(screen.getByRole('heading', { level: 1, name: 'Mon programme' })).toBeInTheDocument();
+  });
+
+  it('change de vue interne et revient en arrière avec l’historique', async () => {
+    const router = renderAt('/');
+    await userEvent.click(within(mobileNav()).getByRole('link', { name: 'Courses' }));
+    expect(router.state.location.pathname).toBe('/courses/achats');
+
+    await userEvent.click(screen.getByRole('link', { name: 'À la maison' }));
+    expect(router.state.location.pathname).toBe('/courses/inventaire');
+
+    await act(() => router.navigate(-1));
+    expect(router.state.location.pathname).toBe('/courses/achats');
+    await act(() => router.navigate(-1));
+    expect(router.state.location.pathname).toBe('/planning/aujourdhui');
+  });
+
+  it('affiche une page introuvable pour une route inconnue', () => {
+    renderAt('/inexistant');
+    expect(screen.getByRole('heading', { name: 'Page introuvable' })).toBeInTheDocument();
+  });
+});

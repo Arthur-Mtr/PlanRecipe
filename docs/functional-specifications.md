@@ -1,0 +1,187 @@
+# Spécifications fonctionnelles
+
+Référence des besoins et règles métier. Toute règle marquée **[À valider]** ne doit pas être
+automatisée avant validation du Product Owner.
+
+## 1. Objectif
+
+Répondre au quotidien à : que manger aujourd'hui, quelles recettes cette semaine, quelles
+quantités utiliser pour respecter le programme, que reste-t-il à la maison, que faut-il acheter,
+comment préparer les repas. Ce n'est pas une application de comptage de calories.
+
+Parcours principal : configurer le programme → constituer les recettes → choisir les recettes →
+adaptation des quantités → planning hebdomadaire → calcul des besoins → déduction de
+l'inventaire → liste de courses → courses (cases à cocher) → préparation des repas.
+
+## 2. Programme alimentaire de référence (PDM6)
+
+Programme modifiable, chargé par défaut au premier lancement (seed), jamais codé en dur dans l'UI.
+
+| Créneau                  | Mode initial | Composants                                                                                                                                                                                             |
+| ------------------------ | ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Petit-déjeuner           | fixe         | grand verre d'eau (citron facultatif) ; 1 portion de fruit ; gainer 50 g (eau ou lait végétal sans sucre) ; 20 g d'oléagineux                                                                          |
+| Déjeuner                 | variable     | viande/poisson/œufs ≈ 150 g réf. viande, pesés crus ; féculents 150 g crus (≈ 450 g cuits) ; légumes ≥ 100 g ; 1 produit laitier ; 1 fruit ; pain non blanc en substitution d'une partie des féculents |
+| Collation                | fixe         | crème de riz 50 g ; fromage blanc 0 % 200 g ; flocons d'avoine 90 g ; oléagineux 20 g ; 1 fruit ; eau, lait végétal, arômes selon préparation                                                          |
+| Dîner                    | variable     | identique au déjeuner                                                                                                                                                                                  |
+| Collation supplémentaire | fixe         | gainer 50 g (eau ou lait végétal sans sucre)                                                                                                                                                           |
+
+- Mode fixe : ingrédients prédéfinis, ajout automatique au planning si l'option est activée.
+- Mode variable : choix d'une recette compatible dans le planning.
+- L'organisation (créneaux, modes, quantités) reste entièrement modifiable.
+
+### Matières grasses **[À valider]**
+
+Environ 3 portions de matières grasses à ajouter par repas. Règle configurable, désactivée par
+défaut. Créneaux concernés et mode d'application à valider avant automatisation.
+
+### Recommandations (indicateurs futurs, non prioritaires)
+
+≥ 2 L d'eau/jour · varier les recettes · produits de saison · poisson 3×/semaine dont 1 gras ·
+légumes crus ≥ 3×/semaine · prévoir menus et courses · 1 repas plaisir possible par semaine.
+
+## 3. Équivalences alimentaires
+
+Repères **approximatifs** : pas d'égalité exacte en calories ou macronutriments, pas de
+recommandation médicale universelle. Un aliment peut appartenir à plusieurs familles ; les
+familles d'équivalence ne reflètent pas la composition réelle en macronutriments.
+
+### 3.1 Protéines (référence : viande crue)
+
+| Aliment               |  50 g | 100 g | 150 g |
+| --------------------- | ----: | ----: | ----: |
+| Viande                |  50 g | 100 g | 150 g |
+| Poisson frais         |  60 g | 120 g | 180 g |
+| Poisson cuit          |  45 g | 100 g | 150 g |
+| Volaille              |  50 g | 100 g | 150 g |
+| Abats                 |  50 g | 100 g | 150 g |
+| Œufs                  |     1 |     2 |     3 |
+| Jambon maigre         |  40 g |  80 g | 120 g |
+| Moules avec coquilles | 250 g | 500 g | 750 g |
+| Huîtres               |     6 |    12 |    18 |
+
+Substituts végétaux : < 4 % de glucides et ≥ 15 % de protéines. **Aucun grammage défini — ne pas en inventer.**
+
+### 3.2 Glucides (référence : féculents crus)
+
+| Aliment                    | 30 g |  40 g |  50 g |  60 g |
+| -------------------------- | ---: | ----: | ----: | ----: |
+| Féculents crus             | 30 g |  40 g |  50 g |  60 g |
+| Féculents cuits            | 90 g | 120 g | 150 g | 180 g |
+| Pommes de terre cuites     | 90 g | 120 g | 150 g | 180 g |
+| Patates douces cuites      | 90 g | 120 g | 150 g | 180 g |
+| Légumineuses cuites        | 80 g | 110 g | 140 g | 170 g |
+| Marrons/châtaignes grillés | 20 g |  30 g |  40 g |  50 g |
+| Purée en flocons           | 30 g |  40 g |  50 g |  60 g |
+| Farine                     | 30 g |  40 g |  50 g |  60 g |
+| Pain non blanc             | 30 g |  40 g |  50 g |  60 g |
+| Muesli                     | 30 g |  40 g |  50 g |  60 g |
+| Pain de mie complet        | 30 g |  40 g |  50 g |  60 g |
+| Biscottes/Wasas complètes  |    2 |   2,5 |     3 |     4 |
+
+Féculents : pâtes, riz, semoule, blé, boulgour, quinoa, maïs… **pesés crus, sauf tubercules.**
+Le tableau ne couvre pas 150 g crus : les conversions proportionnelles simples sont admises
+lorsqu'elles sont justifiées ; les extrapolations non évidentes sont **[À valider]**.
+
+### 3.3 Lipides (1 portion)
+
+Beurre/margarine 10 g · huile 10 g · crème fraîche 15 g · crème fraîche ou lait de coco 15 % MG
+30 g · mayonnaise 10 g · mayonnaise allégée 20 g · avocat 70 g · oléagineux 15 g · sauce 1 c. à soupe.
+
+Exemple : 3 portions = 10 g d'huile + 60 g de crème 15 %.
+
+### 3.4 Produits laitiers (1 portion)
+
+Fromage 30 g · fromage sec (parmesan) 15 g · petits suisses 60 g · yaourt 125 g · fromage blanc
+ou skyr 100 g · lait demi-écrémé 150 ml. Équivalents végétaux : ≥ 3 % de protéines.
+
+### 3.5 Fruits (1 portion)
+
+1 pomme, orange ou poire · ½ pamplemousse ou ½ kaki · 2 clémentines/mandarines · 1 pêche ou
+brugnon · 3 abricots ou 4 prunes · 12 cerises · 10 litchis · 250 g groseilles, fraises ou
+framboises · 150 g cassis, mûres ou myrtilles · 300 g pastèque · 150 g melon · ⅙ d'ananas ·
+1 petite mangue, papaye ou goyave · 2 kiwis · 100 g raisin · 70 g figues fraîches · 75 g banane ·
+1 compote sans sucres ajoutés de 100 à 150 g.
+
+### 3.6 Règles de quantités
+
+- Distinguer : grammes, millilitres, unités, portions, cuillères ; poids cru / cuit ;
+  quantités exactes, minimales, approximatives, facultatives.
+- Aucune addition ni conversion entre unités ou états incompatibles sans règle explicite.
+- Montants invalides (négatifs, non numériques) refusés.
+
+## 4. Architecture fonctionnelle (validée le 2026-11-27)
+
+Les fonctionnalités sont regroupées par **besoin utilisateur** dans trois espaces et un espace
+personnel. Toutes les fonctionnalités prévues sont conservées ; seule leur organisation dans
+l'interface est factorisée. Les modules métier restent distincts dans le code.
+
+```text
+PlanRecipe
+├─ Planning            « Qu'est-ce que je mange ? »            (page d'accueil)
+│  ├─ Aujourd'hui      (par défaut)
+│  └─ Semaine
+├─ Bibliothèque        « Qu'est-ce que je peux cuisiner ? »
+│  ├─ Recettes         (par défaut)
+│  └─ Ingrédients      (équivalences consultables depuis la fiche ingrédient)
+├─ Courses             « Qu'est-ce que je dois acheter ? »
+│  ├─ À acheter        (par défaut) = liste de courses
+│  └─ À la maison      = inventaire
+└─ Espace personnel    « Quelles règles mon alimentation doit-elle respecter ? »
+   ├─ Programme alimentaire
+   └─ Paramètres (futurs)
+```
+
+### 4.1 Navigation
+
+- **Header commun** : nom « PlanRecipe » (lien vers le Planning) et icône de profil à droite
+  menant à l'espace personnel. Aucun compte ni authentification : l'application reste locale.
+- **Mobile** : barre inférieure de **trois** onglets — Planning · Bibliothèque · Courses.
+- **Ordinateur (≥ 768 px)** : les trois onglets sont affichés dans le header ; pas de barre inférieure.
+- Dans chaque espace, un **contrôle segmenté** donne accès aux deux vues internes.
+- Pas de rubrique « Plus », pas de menu hamburger ; tout espace est accessible en deux clics maximum.
+- Chaque vue a sa propre URL : liens directs et retour arrière du navigateur fonctionnent.
+
+### 4.2 Planning (fusion des anciens modules Dashboard et Planning)
+
+Les deux vues exploitent les **mêmes données** (repas planifiés) : un seul système de gestion des repas.
+
+- **Aujourd'hui** (écran d'accueil) : date sélectionnée et navigation entre les jours, repas de
+  la journée, prochain repas, recettes associées, quantités, accès aux instructions,
+  modification des repas planifiés.
+- **Semaine** : 7 jours, navigation entre semaines, choix des recettes des repas variables,
+  modification, duplication d'une journée ou d'une semaine.
+- Règles : repas fixes ajoutés automatiquement (option) ; remplacement/suppression ; ajustement
+  des quantités par repas ; **instantané** des ingrédients et quantités à la planification.
+
+### 4.3 Bibliothèque
+
+- **Recettes** : consultation, recherche/filtre, création, modification, suppression,
+  duplication, ingrédients/quantités/instructions, adaptation au programme, remplacement par
+  un équivalent, ajustement manuel. Ingrédients principaux ajustables ; ingrédients
+  secondaires (épices, condiments) à quantité fixe. Pas d'optimisation de macronutriments en V1.
+- **Ingrédients** : consultation, recherche, ajout, modification, catégories, unités, état
+  cru/cuit, rayon de courses, rattachement aux équivalences (consultables et gérables depuis la
+  fiche de l'ingrédient, sans espace dédié) ; valeurs nutritionnelles /100 g prévues mais
+  facultatives. Suppression interdite si l'ingrédient est utilisé par des données existantes.
+  Catégories : viandes et volailles, poissons et fruits de mer, œufs, féculents, légumineuses,
+  légumes, fruits, produits laitiers, matières grasses, oléagineux, épices et condiments,
+  compléments alimentaires, autres.
+- Recherche, filtres et listes reposent sur des composants communs aux deux vues.
+
+### 4.4 Courses
+
+L'inventaire représente **ce que je possède** ; la liste de courses, **ce qu'il me manque**.
+Les deux vues sont reliées par le calcul des besoins (planning − inventaire).
+
+- **À acheter** : liste générée depuis le planning pour une période, agrégation des quantités
+  compatibles, déduction du stock (jamais négative), regroupement par rayon, cases à cocher
+  persistantes, ajout manuel, avancement des achats, utilisable hors connexion (après phase PWA).
+  Exemple : 3 × 150 g de poulet = 450 g ; stock 200 g → acheter 250 g.
+- **À la maison** : ingrédients disponibles et quantités ; ajout, modification, suppression.
+  Mise à jour manuelle en V1.
+
+### 4.5 Espace personnel
+
+- **Programme alimentaire** (référentiel central) : programme actif, quantités de référence,
+  créneaux, repas fixes/variables, portions par catégorie ; PDM6 disponible au premier lancement.
+- **Paramètres** : à venir (aucun pour l'instant).

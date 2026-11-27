@@ -1,0 +1,89 @@
+@use '@/styles/mixins' as m;
+
+.list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.link {
+  display: flex;
+  align-items: center;
+  color: var(--color-text-muted);
+  text-decoration: none;
+  transition:
+    background var(--transition-fast),
+    color var(--transition-fast);
+
+  &:hover {
+    color: var(--color-text);
+  }
+}
+
+.active,
+.active:hover {
+  color: var(--color-primary);
+  font-weight: var(--font-weight-medium);
+}
+
+// --- Barre inférieure (mobile, < md) ---
+
+.bar {
+  position: fixed;
+  inset: auto 0 0;
+  z-index: 10;
+  padding-bottom: env(safe-area-inset-bottom);
+  background: var(--color-surface);
+  border-top: 1px solid var(--color-border);
+  box-shadow: var(--shadow-md);
+
+  @include m.from('md') {
+    display: none;
+  }
+
+  .list {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    height: var(--bottom-nav-height);
+  }
+
+  .link {
+    flex-direction: column;
+    justify-content: center;
+    gap: 2px;
+    height: 100%;
+    font-size: var(--font-size-xs);
+  }
+}
+
+// --- Liens dans le header (≥ md) ---
+
+.inline {
+  display: none;
+
+  @include m.from('md') {
+    display: block;
+  }
+
+  .list {
+    display: flex;
+    gap: var(--space-1);
+  }
+
+  .link {
+    gap: var(--space-2);
+    min-height: var(--touch-target);
+    padding: 0 var(--space-3);
+    font-size: var(--font-size-sm);
+    border-radius: var(--radius-md);
+
+    &:hover {
+      background: var(--color-surface-muted);
+    }
+  }
+
+  .active,
+  .active:hover {
+    background: var(--color-primary-soft);
+  }
+}

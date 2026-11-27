@@ -1,0 +1,23 @@
+@use 'sass:map';
+@use 'tokens' as t;
+
+/// Media query mobile-first : styles appliqués à partir du point de rupture donné.
+@mixin from($breakpoint) {
+  @media (min-width: map.get(t.$breakpoints, $breakpoint)) {
+    @content;
+  }
+}
+
+@mixin focus-ring {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+@mixin visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

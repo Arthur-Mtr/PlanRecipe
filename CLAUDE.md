@@ -1,0 +1,112 @@
+# CLAUDE.md — PlanRecipe
+
+Instructions pour reprendre le développement lors d'une nouvelle session.
+
+## Contexte
+
+Application web **mobile-first** de planification alimentaire personnelle (future PWA, puis
+Capacitor pour iOS/Android). Elle relie : programme alimentaire → recettes → quantités →
+planning hebdomadaire → inventaire → liste de courses.
+
+- **V1 (en cours)** : usage personnel du Product Owner, 100 % local, sans back-end.
+- **V2** (ne pas développer) : comptes, Supabase, synchronisation, données nutritionnelles, optimisation.
+- **V3** (ne pas développer) : apps mobiles via Capacitor, freemium (Stripe).
+
+Rôles : Claude est développeur principal (autonomie technique). Le Product Owner valide toute
+décision **fonctionnelle**. Ne jamais inventer de règle métier ou de donnée nutritionnelle.
+
+Documents de référence :
+
+- `docs/functional-specifications.md` — règles métier, programme PDM6, tables d'équivalences.
+- `docs/technical-specifications.md` — architecture, modèles, stockage, décisions techniques.
+- `docs/roadmap.md` — avancement, décisions en attente. **À mettre à jour à chaque phase.**
+
+## Stack
+
+React 19 · Vite 8 · TypeScript 6 (strict) · SCSS (sass-embedded, CSS Modules) ·
+React Router 8 (`react-router`, mode data router) · IndexedDB via `idb` ·
+Vitest 5 + Testing Library + jsdom + fake-indexeddb · ESLint 10 (typescript-eslint strict
+type-checked) · Prettier. PWA (`vite-plugin-pwa`) prévue en phase 10.
+
+## Commandes
+
+```bash
+npm install          # installer les dépendances
+npm run dev          # serveur de développement (http://localhost:5173)
+npm run build        # typecheck + build de production (dist/)
+npm run preview      # servir le build
+npm run check        # typecheck + lint + tests (à lancer avant de conclure une tâche)
+npm test             # tests unitaires (vitest run)
+npm run test:watch   # tests en mode watch
+npm run lint         # ESLint ; lint:fix pour corriger
+npm run format       # Prettier ; format:check pour vérifier
+```
+
+## Architecture de l'interface (validée — révision phase 1)
+
+Regroupement par besoin utilisateur ; **les modules métier restent séparés dans le code**.
+
+| Espace                                    | Vues internes (contrôle segmenté) | Routes                                                |
+| ----------------------------------------- | --------------------------------- | ----------------------------------------------------- |
+| Planning (accueil)                        | Aujourd'hui (défaut) · Semaine    | `/planning/aujourdhui`, `/planning/semaine`           |
+| Bibliothèque                              | Recettes (défaut) · Ingrédients   | `/bibliotheque/recettes`, `/bibliotheque/ingredients` |
+| Courses                                   | À acheter (défaut) · À la maison  | `/courses/achats`, `/courses/inventaire`              |
+| Espace personnel (icône profil du header) | Programme alimentaire             | `/programme`                                          |
+
+- `/` → `/planning/aujourdhui`. Anciennes URL redirigées (`LEGACY_REDIRECTS`).
+- Barre inférieure mobile : **exactement 3 onglets**. ≥ 768 px : onglets dans le header.
+- Interdits : rubrique « Plus », menu hamburger, onglet supplémentaire dans la barre inférieure.
+- Équivalences : accessibles depuis la fiche ingrédient, pas d'espace dédié.
+- Les vues Aujourd'hui et Semaine partagent les mêmes données (un seul système de repas).
+- Ajouter une vue = une route enfant dans `app/routes.tsx` + une entrée dans `navigation.ts`.
+
+## Arborescence du code (résumé)
+
+```text
+src/
+  app/            routes.tsx, navigation.ts (ROUTES, onglets, redirections)
+  components/     composants partagés (ui/ = design system : Icon, PageHeader, EmptyState, SegmentedNav)
+  layouts/        AppLayout, AppHeader, MainNav (bar/inline), SpaceLayout — composition, sans métier
+  features/<module>/   vues d'un module métier : meal-planner, recipes, ingredients,
+                       shopping-list, inventory, nutrition-plan
+  domain/models/       types métier (aucune dépendance React)
+  domain/calculations/ fonctions pures + tests (quantités, équivalences…)
+  services/storage/    couche d'accès aux données (Repository, IndexedDB, migrations, seeds)
+  data/seeds/          données de démarrage (programme PDM6, ingrédients…) — à venir
+  styles/              _tokens.scss (jetons), _mixins.scss, global.scss
+  utils/               utilitaires génériques (id…)
+  tests/setup.ts       configuration Vitest
+```
+
+Alias d'import : `@/` → `src/`.
+
+## Conventions
+
+- **UI ≠ logique métier** : calculs dans `domain/calculations` (fonctions pures, testées).
+  Les composants n'accèdent jamais directement à IndexedDB : passer par `AppStorage` / `Repository`.
+- **Identifiants stables** : `createId()` (UUID) pour l'utilisateur, `seedId(kind, key)` pour les seeds.
+- **Stockage** : toute modification de schéma → incrémenter `DB_VERSION` et ajouter une
+  migration dans `services/storage/schema.ts`. Ne jamais modifier une migration existante.
+- **Seeds** : via `runSeeds` + `insertMissing` ; ne jamais écraser les données utilisateur.
+  Pour ajouter des données à un seed existant, incrémenter sa `version`.
+- **Historique** : les repas planifiés stockent un instantané (noms, quantités). Ne pas les
+  recalculer quand une recette ou le programme change.
+- **Quantités** : jamais d'addition/conversion entre unités ou états (cru/cuit) incompatibles
+  sans règle explicite validée. Jamais de quantité négative à acheter.
+- **Styles** : CSS Modules (`*.module.scss`) + variables CSS (`var(--color-primary)`,
+  `var(--space-4)`…) générées depuis `_tokens.scss`. Mobile-first via `@include m.from('md')`.
+  Zones tactiles ≥ 44 px ; respecter les `safe-area-inset` et la hauteur de la barre inférieure.
+- **Langue** : interface et documentation en français ; code (identifiants) en anglais.
+- **Tests** : fichiers `*.test.ts(x)` à côté du code testé.
+- **Dépendances** : n'en ajouter qu'avec justification (noter la décision dans la spec technique).
+- Une fonctionnalité n'est « terminée » dans la roadmap qu'après implémentation **et** vérification
+  (`npm run check` + `npm run build` + contrôle visuel mobile/desktop).
+
+## Contraintes V1
+
+- Aucune donnée envoyée à un service externe. Pas de Supabase, Stripe, Capacitor, IA.
+- Ne pas publier l'application, ne pas créer de dépôt distant ni pousser sans autorisation.
+- Les équivalences sont des repères approximatifs, jamais présentées comme des calculs
+  nutritionnels exacts ni comme des recommandations médicales.
+- La règle des 3 portions de matières grasses par repas reste désactivée tant que son
+  application par créneau n'est pas validée.

@@ -1,0 +1,94 @@
+@use 'tokens' as t;
+@use 'mixins' as m;
+
+:root {
+  @each $name, $value in t.$colors {
+    --color-#{$name}: #{$value};
+  }
+  @each $name, $value in t.$spacing {
+    --space-#{$name}: #{$value};
+  }
+  @each $name, $value in t.$font-sizes {
+    --font-size-#{$name}: #{$value};
+  }
+  @each $name, $value in t.$font-weights {
+    --font-weight-#{$name}: #{$value};
+  }
+  @each $name, $value in t.$radii {
+    --radius-#{$name}: #{$value};
+  }
+  @each $name, $value in t.$shadows {
+    --shadow-#{$name}: #{$value};
+  }
+
+  --font-family-base: #{t.$font-family-base};
+  --touch-target: #{t.$touch-target};
+  --bottom-nav-height: #{t.$bottom-nav-height};
+  --header-height: #{t.$header-height};
+  --content-max-width: #{t.$content-max-width};
+  --transition-fast: #{t.$transition-fast};
+
+  color-scheme: light dark;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    @each $name, $value in t.$colors-dark {
+      --color-#{$name}: #{$value};
+    }
+  }
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  min-height: 100dvh;
+  font-family: var(--font-family-base);
+  font-size: var(--font-size-md);
+  line-height: 1.5;
+  color: var(--color-text);
+  background: var(--color-background);
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+
+a {
+  color: inherit;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+:focus-visible {
+  @include m.focus-ring;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

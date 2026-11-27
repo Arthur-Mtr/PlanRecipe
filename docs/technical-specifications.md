@@ -1,0 +1,149 @@
+# Spécifications techniques
+
+## 1. Principes
+
+- Séparation stricte : **UI** (React) / **domaine** (modèles + calculs purs) / **données** (repositories).
+- Le domaine ne dépend ni de React ni d'IndexedDB : il pourra être réutilisé tel quel par un
+  futur moteur d'optimisation (V2) ou un back-end.
+- Pas de complexité prématurée : pas de gestionnaire d'état global tant que les besoins ne le
+  justifient pas (hooks + contexte de stockage suffiront a priori).
+
+## 2. Arborescence
+
+```text
+src/
+  app/                  routes.tsx (RouteObject[]), navigation.ts (ROUTES, onglets, redirections)
+  components/           ModulePlaceholder ; ui/ (Icon, PageHeader, EmptyState, SegmentedNav…)
+  layouts/              AppLayout, AppHeader, MainNav, SpaceLayout (composition, sans métier)
+  features/<module>/    vues propres à chaque module métier : nutrition-plan, ingredients,
+                        recipes, meal-planner, inventory, shopping-list (+ not-found)
+  domain/models/        types métier
+  domain/calculations/  fonctions pures testées
+  services/storage/     Repository, IndexedDB, schéma/migrations, seeds
+  data/seeds/           (phase 3+) données de démarrage
+  styles/               _tokens.scss, _mixins.scss, global.scss
+  utils/                id.ts
+  tests/                setup Vitest
+```
+
+Écart volontaire par rapport à la structure indicative : pas de dossier `pages/` global — chaque
+vue vit dans son module (`features/x/XView.tsx`) pour garder un module autonome. Les dossiers
+`hooks/`, `types/` seront créés lorsqu'un premier élément partagé le justifiera.
+
+### Regroupement UI ≠ fusion métier
+
+Les espaces de l'interface composent des vues issues de modules distincts :
+
+| Espace           | Vue         | Module (`features/`)               | Route                       |
+| ---------------- | ----------- | ---------------------------------- | --------------------------- |
+| Planning         | Aujourd'hui | `meal-planner/TodayView`           | `/planning/aujourdhui`      |
+| Planning         | Semaine     | `meal-planner/WeekView`            | `/planning/semaine`         |
+| Bibliothèque     | Recettes    | `recipes/RecipesView`              | `/bibliotheque/recettes`    |
+| Bibliothèque     | Ingrédients | `ingredients/IngredientsView`      | `/bibliotheque/ingredients` |
+| Courses          | À acheter   | `shopping-list/ShoppingListView`   | `/courses/achats`           |
+| Courses          | À la maison | `inventory/InventoryView`          | `/courses/inventaire`       |
+| Espace personnel | Programme   | `nutrition-plan/NutritionPlanPage` | `/programme`                |
+
+`SpaceLayout` (titre + `SegmentedNav` + `Outlet`) est générique et ne porte aucune logique
+métier. Les vues Aujourd'hui et Semaine partageront les mêmes repositories/hooks de planning.
+L'ancien module « Dashboard » est absorbé par la vue Aujourd'hui ; il n'existe plus en tant que module.
+
+## 3. Modèles de données (`src/domain/models`)
+
+| Modèle             | Rôle                     | Points clés                                                                                                                |
+| ------------------ | ------------------------ | -------------------------------------------------------------------------------------------------------------------------- |
+| `BaseEntity`       | id, createdAt, updatedAt | id stable (UUID ou `seed:<kind>:<key>`)                                                                                    |
+| `Quantity`         | montant + unité + état   | unités `g`, `ml`, `unit`, `portion`, `tbsp` ; état `raw`/`cooked`/`notApplicable`                                          |
+| `QuantitySpec`     | quantité prescrite       | `kind` exact/minimum/approximate, `optional`                                                                               |
+| `NutritionPlan`    | programme alimentaire    | `slots: MealSlot[]`, `fatPortionsRule` (désactivée), recommandations                                                       |
+| `MealSlot`         | créneau                  | mode `fixed`/`variable`, `autoAddToPlanner`, heure indicative, composants                                                  |
+| `MealComponent`    | élément attendu          | cible : ingrédient, ligne/table d'équivalence ou texte libre ; `substitutesComponentId` (pain ↔ féculents)                 |
+| `Ingredient`       | aliment                  | catégorie, unités autorisées, état de référence, `equivalenceRefs[]` (plusieurs familles), rayon, `nutritionPer100g?` (V2) |
+| `EquivalenceTable` | table du carnet          | `family`, `references: Quantity[]`, `rows[].values` alignées sur les références                                            |
+| `Recipe`           | recette                  | ingrédients `main` (ajustables) / `secondary` (fixes), étapes, temps, conservation, image facultative                      |
+| `PlannedMeal`      | repas planifié           | **instantané** : `items[]` avec nom et quantité copiés, `slotNameSnapshot`, `recipeNameSnapshot`, `nutritionPlanId`        |
+| `InventoryItem`    | stock                    | ingrédient + quantité                                                                                                      |
+| `ShoppingList`     | liste de courses         | période, items générés ou manuels, `checked` persistant                                                                    |
+
+Les tables d'équivalences sont des données (store dédié + seeds), indépendantes de l'interface.
+Les tables « 1 portion » (lipides, laitiers, fruits) utilisent une référence unique `1 portion`.
+
+## 4. Calculs (`src/domain/calculations`)
+
+`quantity.ts` (phase 1) :
+
+- `isValidQuantity` / `assertValidQuantity` : montant fini et ≥ 0.
+- `areCompatible` : même unité **et** même état de pesée (absence d'état = `notApplicable`).
+- `addQuantities` : addition stricte, erreur `IncompatibleQuantitiesError` sinon ; arrondi au millième.
+- `sumQuantities` : regroupement par (unité, état), sans conversion.
+- `quantityToBuy` : `max(0, besoin − stock)` ; stock incompatible ignoré.
+
+À venir : conversions d'équivalences (phase 4), ajustement des portions de recettes (phase 5),
+agrégation planning → courses (phase 8).
+
+## 5. Persistance (`src/services/storage`)
+
+- **Contrat** `Repository<T>` : `getAll`, `getById`, `put`, `putMany`, `delete` + `KeyValueStore`
+  pour les métadonnées. Les composants n'utilisent que `AppStorage` (un repository par entité).
+- **Implémentation** IndexedDB via `idb` (wrapper ~1 ko à base de promesses, typé).
+  Base `planrecipe`, stores : `nutritionPlans`, `ingredients` (index `byCategory`),
+  `equivalenceTables`, `recipes`, `plannedMeals` (index `byDate`), `inventory`
+  (index `byIngredient`), `shoppingLists`, `meta`.
+- **Migrations** : `DB_VERSION` + `MIGRATIONS[version]`, exécutées séquentiellement dans
+  `upgrade`. Une migration existante n'est jamais modifiée.
+- **Seeds** : `runSeeds(storage, seeds)` applique chaque seed une fois par `version`
+  (suivi dans `meta.appliedSeeds`). `insertMissing` n'insère que les entités absentes : les
+  modifications utilisateur ne sont jamais écrasées.
+- **Migration future vers Supabase** : nouvelle implémentation de `Repository<T>` ; aucune
+  modification des composants ni du domaine.
+- **Export/import** (à planifier) : sérialisation JSON de tous les stores + `DB_VERSION`.
+
+## 6. Interface
+
+- **Routage** : `createBrowserRouter` (React Router 8, mode data), routes déclarées dans
+  `app/routes.tsx` et testées avec `createMemoryRouter`.
+  - Chaque espace a une route parente (`/planning`, `/bibliotheque`, `/courses`) dont l'index
+    redirige vers la vue par défaut. Les onglets principaux pointent vers la route parente :
+    `NavLink` les marque actifs pour toutes les vues internes.
+  - `/` redirige vers `/planning/aujourdhui`. Toutes les redirections utilisent `replace`
+    pour ne pas polluer l'historique (retour arrière naturel).
+  - Les anciennes URL (`/recettes`, `/ingredients`, `/inventaire`, `/plus`) sont redirigées
+    (`LEGACY_REDIRECTS` dans `navigation.ts`).
+  - Les vues internes sont des routes (et non un état local) : URL partageables, retour arrière,
+    `aria-current="page"` fourni par `NavLink`.
+- **Coque** : `AppHeader` (marque, `MainNav` en ligne ≥ md, lien profil), `MainNav` (variante
+  `bar` mobile fixée en bas / `inline` dans le header), `SpaceLayout`.
+- **Design system** : jetons SCSS (`_tokens.scss`) exposés en variables CSS sur `:root`
+  (couleurs, espacements, typographie, rayons, ombres, hauteurs du header et de la barre) ;
+  thème sombre via `prefers-color-scheme`. Composants stylés en CSS Modules. Mobile-first,
+  point de rupture `md` = 768 px (barre inférieure → navigation dans le header).
+  Zones tactiles ≥ 44 px, `safe-area-inset` haut (header) et bas (barre) ; le contenu
+  principal réserve la hauteur de la barre inférieure pour éviter tout chevauchement.
+- **Composants mutualisés à créer (phase 2)** : barre de recherche, filtres, cartes, listes,
+  boutons d'action, messages d'erreur — créés au premier usage réel pour éviter le code mort.
+- **Accessibilité** : lien d'évitement, `aria-label` sur les navigations, icônes décoratives
+  masquées, focus visible, respect de `prefers-reduced-motion`.
+- **Icônes** : SVG en ligne (`components/ui/Icon.tsx`) pour éviter une dépendance.
+
+## 7. Qualité
+
+- TypeScript strict + `noUncheckedIndexedAccess`, `exactOptionalPropertyTypes`.
+- ESLint : `typescript-eslint` strictTypeChecked, règles React Hooks et React Refresh,
+  compatibilité Prettier.
+- Vitest (jsdom) ; `fake-indexeddb` pour les tests de persistance.
+- `npm run check` = typecheck + lint + tests.
+
+## 8. Journal des décisions techniques
+
+| Date       | Décision                                               | Raison                                                                               |
+| ---------- | ------------------------------------------------------ | ------------------------------------------------------------------------------------ |
+| 2026-11-27 | Projet créé manuellement (pas de `create-vite`)        | Contrôle de la configuration, répertoire initial vide                                |
+| 2026-11-27 | `idb` pour IndexedDB                                   | API à promesses typée, très légère ; l'API brute est verbeuse et sujette aux erreurs |
+| 2026-11-27 | `sass-embedded` plutôt que `sass`                      | Compilateur Dart natif, plus rapide, recommandé par Vite                             |
+| 2026-11-27 | CSS Modules + variables CSS                            | Styles isolés par composant ; thème modifiable à l'exécution                         |
+| 2026-11-27 | `createBrowserRouter`                                  | Mode recommandé ; compatible PWA et Capacitor (à revalider en phase Capacitor)       |
+| 2026-11-27 | Pas de gestionnaire d'état global                      | Pas de besoin identifié à ce stade                                                   |
+| 2026-11-27 | Pages rangées par module (`features/`)                 | Modules autonomes, pas de dossier `pages/`                                           |
+| 2026-11-27 | Révision UX : 3 espaces + espace personnel             | Regroupement par besoin utilisateur ; modules métier inchangés dans le code          |
+| 2026-11-27 | Vues internes = routes imbriquées                      | URL directes, retour arrière, état actif fiable sans état local                      |
+| 2026-11-27 | Navigation dans le header dès 768 px (plus de sidebar) | Trois entrées seulement : une sidebar serait surdimensionnée                         |
