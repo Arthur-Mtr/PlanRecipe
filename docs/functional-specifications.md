@@ -44,8 +44,9 @@ La semaine du planning commence le **lundi**.
 
 - **Créneaux** : déjeuner et dîner (configurable). Le petit-déjeuner et les collations restent
   tels que définis par le diététicien (ils contiennent déjà des oléagineux).
-- **Quantité** : 3 portions par repas concerné (configurable). Une portion est définie par la
-  table d'équivalences lipidiques (§ 3.3), ex. 10 g d'huile, 15 g de crème fraîche, 70 g d'avocat.
+- **Quantité** : **environ** 3 portions par repas concerné (configurable ; « environ » d'après le
+  carnet du diététicien, donc tolérance ±10 %). Une portion est définie par la table
+  d'équivalences lipidiques (§ 3.3), ex. 10 g d'huile, 15 g de crème fraîche, 70 g d'avocat.
 - **Recette + complément** :
   1. les matières grasses déjà présentes dans la recette sont converties en portions grâce à
      la table lipidique et comptent dans le total ;
@@ -66,6 +67,10 @@ pain), dans la limite de la quantité de féculents prévue (150 g au total par 
 légumes crus ≥ 3×/semaine · prévoir menus et courses · 1 repas plaisir possible par semaine.
 
 ## 3. Équivalences alimentaires
+
+**Vérifié le 2026-11-27** contre le carnet de bord diététique PDM6 (PDF du Product Owner) :
+programme, tables protidiques, glucidiques, lipidiques, laitières et fruitières identiques aux
+données de l'application. Le PDF n'est pas stocké dans le projet (données personnelles).
 
 Repères **approximatifs** : pas d'égalité exacte en calories ou macronutriments, pas de
 recommandation médicale universelle. Un aliment peut appartenir à plusieurs familles ; les
@@ -227,7 +232,12 @@ Les deux vues exploitent les **mêmes données** (repas planifiés) : un seul sy
   dîner puis déjeuner du lendemain ; `docs/reference/carnet-de-recettes.md`).
 - **Quantités** saisies pour la recette entière ; affichage possible pour 1 portion.
   « Selon les goûts » = ligne sans quantité. Unités : g, ml, unité, portion, c. à soupe,
-  c. à café, pincée.
+  c. à café, pincée. Comme le veut le carnet, féculents pesés crus **sauf tubercules**
+  (pommes de terre, patates douces) pesés cuits ; le poids cru à l'achat figure en remarque.
+- **Accompagnements** (« avec chaque portion ») : éléments servis en plus du plat, comptés
+  dans la conformité : un ingrédient précis (ex. yaourt nature 125 g) ou « au choix » dans une
+  famille du carnet (ex. 1 portion de fruit au choix). Ils serviront au planning et aux courses
+  (« Fruits au choix — N portions »).
 - **Rôle** de chaque ingrédient : _principal_ (ajustable au programme : viande, poisson,
   féculents, légumes, matières grasses, fromage) ou _secondaire_ (quantité fixe : aromates,
   épices, sauces, agrumes).

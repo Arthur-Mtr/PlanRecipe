@@ -92,6 +92,17 @@ describe('validateIngredient', () => {
 describe('findIngredientUsages', () => {
   const empty = { plans: [], recipes: [], inventory: [], plannedMeals: [], shoppingLists: [] };
 
+  it('détecte un ingrédient servi en accompagnement de recette', () => {
+    const recipe = {
+      name: 'Curry',
+      ingredients: [],
+      accompaniments: [{ target: { type: 'ingredient', ingredientId: 'yogurt' } }],
+    } as unknown as Recipe;
+    expect(findIngredientUsages('yogurt', { ...empty, recipes: [recipe] })).toEqual([
+      'Recette : Curry',
+    ]);
+  });
+
   it("détecte l'usage par le programme et la règle des matières grasses", () => {
     expect(findIngredientUsages(INGREDIENT_IDS.gainer, { ...empty, plans: [PDM6_PLAN] })).toEqual([
       'Programme PDM6 — Petit-déjeuner : Shaker de gainer',

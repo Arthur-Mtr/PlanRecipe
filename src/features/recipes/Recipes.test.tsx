@@ -49,12 +49,17 @@ describe('Bibliothèque › Recettes', () => {
     expect(checkRow('Viande, poisson ou œufs')).toHaveTextContent('Objectif : environ 150 g cru');
     expect(checkRow('Viande, poisson ou œufs')).toHaveTextContent(/150 g cru$/);
     expect(checkRow('Féculents')).toHaveTextContent('Objectif : 150 g cru');
-    expect(checkRow('Matières grasses')).toHaveTextContent(/Objectif : 3 portions.*3 portions$/);
-    expect(checkRow('Produit laitier')).toHaveTextContent('À compléter');
+    expect(checkRow('Matières grasses')).toHaveTextContent(
+      /Objectif : environ 3 portions.*3 portions$/,
+    );
+    expect(checkRow('Produit laitier')).toHaveTextContent('Conforme');
+    expect(checkRow('Fruit')).toHaveTextContent('Fruit au choix');
 
     const steps = screen.getByRole('heading', { name: 'Préparation' }).nextElementSibling;
     expect(steps?.querySelectorAll('li')).toHaveLength(8);
-    expect(screen.getByText(/1 yaourt nature et 1 portion de fruit/)).toBeInTheDocument();
+    const sides = screen.getByRole('list', { name: 'Accompagnements' });
+    expect(within(sides).getByText('Yaourt nature').closest('li')).toHaveTextContent('125 g');
+    expect(within(sides).getByText('Fruit au choix').closest('li')).toHaveTextContent('1 portion');
   });
 
   it('affiche les quantités pour une portion', async () => {
@@ -152,5 +157,31 @@ describe('Édition de recette', () => {
     expect(await screen.findByText('Recette supprimée')).toBeInTheDocument();
     expect(router.state.location.pathname).toBe('/bibliotheque/recettes');
     expect(await storage.recipes.getById(RECIPE_IDS.fajitas)).toBeUndefined();
+  });
+
+  it('ajoute un accompagnement « au choix » qui compte dans la conformité', async () => {
+    // La bolognaise a déjà 1 fruit au choix : on en ajoute un second via l'éditeur, puis on
+    // vérifie qu'il est enregistré et compté (2 portions de fruit).
+    renderAt(`${recipePath(RECIPE_IDS.bolognese)}/modifier`);
+    await userEvent.click(await screen.findByRole('button', { name: 'Ajouter un accompagnement' }));
+    await userEvent.selectOptions(
+      screen.getByRole('combobox', { name: 'Type' }),
+      'Au choix dans une famille (ex. fruit)',
+    );
+    await userEvent.selectOptions(screen.getByRole('combobox', { name: 'Famille' }), 'Fruits');
+    await userEvent.click(screen.getByRole('button', { name: 'Enregistrer' }));
+
+    const sides = screen.getByRole('list', { name: 'Accompagnements' });
+    expect(within(sides).getAllByText('Fruits au choix')).toHaveLength(1);
+    await userEvent.click(screen.getByRole('button', { name: 'Enregistrer la recette' }));
+
+    expect(await screen.findByText('Recette modifiée')).toBeInTheDocument();
+    const saved = await storage.recipes.getById(RECIPE_IDS.bolognese);
+    expect(saved?.accompaniments?.at(-1)).toMatchObject({
+      label: 'Fruits au choix',
+      target: { type: 'equivalence', tableId: 'seed:equivalence:fruit' },
+      quantityPerPortion: { amount: 1, unit: 'portion' },
+    });
+    expect(checkRow('Fruit')).toHaveTextContent('2 portions');
   });
 });

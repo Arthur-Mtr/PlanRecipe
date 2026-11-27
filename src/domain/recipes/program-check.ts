@@ -10,6 +10,7 @@ import type {
   Quantity,
   QuantitySpec,
   Recipe,
+  RecipeAccompaniment,
   RecipeIngredient,
 } from '../models';
 import { sortSlots } from '../nutrition-plan/editing';
@@ -28,7 +29,10 @@ export type CheckKey = EquivalenceFamily | 'vegetables';
 export type CheckStatus = 'ok' | 'below' | 'above' | 'unknown' | 'info';
 
 export interface Contribution {
-  line: RecipeIngredient;
+  /** Ligne de préparation concernée (absente pour un accompagnement). */
+  line?: RecipeIngredient;
+  /** Accompagnement concerné (laitage, fruit…). */
+  accompaniment?: RecipeAccompaniment;
   ingredientName: string;
   /** Quantité de la ligne pour une portion. */
   perPortion?: Quantity;
@@ -118,9 +122,10 @@ function targetFor(
   if (key === 'fat') {
     const rule = plan?.fatPortionsRule;
     if (!rule?.enabled || !rule.appliesToSlotIds.includes(slot.id)) return undefined;
+    // Carnet du diététicien : « 3 portions à ajouter par repas environ ».
     return {
       quantity: { amount: rule.portionsPerMeal, unit: 'portion' },
-      kind: 'exact',
+      kind: 'approximate',
       optional: false,
     };
   }
@@ -149,43 +154,88 @@ function sum(quantities: Quantity[]): Quantity | undefined {
   }
 }
 
+/** Élément compté : ligne de préparation ou accompagnement, ramené à une portion. */
+interface CountedItem {
+  line?: RecipeIngredient;
+  accompaniment?: RecipeAccompaniment;
+  ingredient?: Ingredient;
+  /** Famille « au choix » (accompagnement rattaché à une table, ex. fruit). */
+  tableId?: string;
+  name: string;
+  perPortion?: Quantity;
+}
+
+function countedItems(recipe: Recipe, context: AnalysisContext): CountedItem[] {
+  const findIngredient = (id: string) => context.ingredients.find((i) => i.id === id);
+  const lines = recipe.ingredients.map((line): CountedItem => {
+    const ingredient = findIngredient(line.ingredientId);
+    const item: CountedItem = { line, name: ingredient?.name ?? 'Ingrédient supprimé' };
+    if (ingredient) item.ingredient = ingredient;
+    if (line.quantity) item.perPortion = perPortion(line.quantity, recipe.servings);
+    return item;
+  });
+  const sides = (recipe.accompaniments ?? []).map((accompaniment): CountedItem => {
+    const item: CountedItem = {
+      accompaniment,
+      name: accompaniment.label,
+      perPortion: accompaniment.quantityPerPortion,
+    };
+    if (accompaniment.target.type === 'ingredient') {
+      const ingredient = findIngredient(accompaniment.target.ingredientId);
+      if (ingredient) item.ingredient = ingredient;
+    } else item.tableId = accompaniment.target.tableId;
+    return item;
+  });
+  return [...lines, ...sides];
+}
+
+function contributionOf(item: CountedItem): Contribution {
+  const contribution: Contribution = { ingredientName: item.name };
+  if (item.line) contribution.line = item.line;
+  if (item.accompaniment) contribution.accompaniment = item.accompaniment;
+  if (item.perPortion) contribution.perPortion = item.perPortion;
+  return contribution;
+}
+
 function familyContributions(
-  recipe: Recipe,
+  items: readonly CountedItem[],
   family: EquivalenceFamily,
   context: AnalysisContext,
 ): Contribution[] {
   const table = context.tables.find((t) => t.family === family);
   if (!table) return [];
-  return recipe.ingredients.flatMap((line) => {
-    const ingredient = context.ingredients.find((i) => i.id === line.ingredientId);
-    const ref = ingredient?.equivalenceRefs.find((r) => r.tableId === table.id);
-    if (!ingredient || !ref || !resolveRef(ref, context.tables)) return [];
+  const portionTable = table.references.length === 1 && table.references[0]?.unit === 'portion';
 
-    const contribution: Contribution = { line, ingredientName: ingredient.name };
-    if (!line.quantity) {
+  return items.flatMap((item) => {
+    const ref = item.ingredient?.equivalenceRefs.find((r) => r.tableId === table.id);
+    const anyOfFamily = item.tableId === table.id;
+    if ((!ref || !resolveRef(ref, context.tables)) && !anyOfFamily) return [];
+
+    const contribution = contributionOf(item);
+    if (!item.perPortion) {
       contribution.issue = 'Quantité non précisée.';
-      return [contribution];
+    } else if (anyOfFamily) {
+      // « Au choix » dans la famille : compté directement en portions.
+      if (portionTable && item.perPortion.unit === 'portion') {
+        contribution.reference = item.perPortion;
+      } else contribution.issue = 'Quantité à exprimer en portions.';
+    } else if (ref) {
+      const result = referenceQuantity(table, ref.rowId, item.perPortion);
+      if (result.status === 'converted') contribution.reference = result.quantity;
+      else contribution.issue = UNAVAILABLE_REASON_LABELS[result.reason];
     }
-    contribution.perPortion = perPortion(line.quantity, recipe.servings);
-    const result = referenceQuantity(table, ref.rowId, contribution.perPortion);
-    if (result.status === 'converted') contribution.reference = result.quantity;
-    else contribution.issue = UNAVAILABLE_REASON_LABELS[result.reason];
     return [contribution];
   });
 }
 
-function vegetableContributions(recipe: Recipe, context: AnalysisContext): Contribution[] {
-  return recipe.ingredients.flatMap((line) => {
-    const ingredient = context.ingredients.find((i) => i.id === line.ingredientId);
-    if (ingredient?.category !== 'vegetables') return [];
-    const contribution: Contribution = { line, ingredientName: ingredient.name };
-    if (!line.quantity) contribution.issue = 'Quantité non précisée.';
-    else {
-      contribution.perPortion = perPortion(line.quantity, recipe.servings);
-      if (line.quantity.unit === 'g') {
-        contribution.reference = { amount: contribution.perPortion.amount, unit: 'g' };
-      } else contribution.issue = 'Compté à la pièce : poids non connu.';
-    }
+function vegetableContributions(items: readonly CountedItem[]): Contribution[] {
+  return items.flatMap((item) => {
+    if (item.ingredient?.category !== 'vegetables') return [];
+    const contribution = contributionOf(item);
+    if (!item.perPortion) contribution.issue = 'Quantité non précisée.';
+    else if (item.perPortion.unit === 'g') {
+      contribution.reference = { amount: item.perPortion.amount, unit: 'g' };
+    } else contribution.issue = 'Compté à la pièce : poids non connu.';
     return [contribution];
   });
 }
@@ -196,11 +246,12 @@ export function analyzeRecipe(recipe: Recipe, context: AnalysisContext): RecipeA
   const analysis: RecipeAnalysis = { checks: [] };
   if (slot) analysis.slot = slot;
 
+  const items = countedItems(recipe, context);
   for (const key of ORDER) {
     const contributions =
       key === 'vegetables'
-        ? vegetableContributions(recipe, context)
-        : familyContributions(recipe, key, context);
+        ? vegetableContributions(items)
+        : familyContributions(items, key, context);
     const target = targetFor(key, slot, context.plan, context.tables);
     const counted = contributions.flatMap((c) => (c.reference ? [c.reference] : []));
     const total = sum(counted);

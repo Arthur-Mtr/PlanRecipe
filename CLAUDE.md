@@ -122,7 +122,10 @@ Alias d'import : `@/` → `src/`.
 - **Recettes** : conformité via `analyzeRecipe` (`domain/recipes/program-check.ts`), à
   réutiliser pour le planning ; quantités saisies pour la recette entière.
 - Références du Product Owner : `docs/reference/` (liste de courses type, carnet de recettes et
-  sa rotation hebdomadaire).
+  sa rotation hebdomadaire). Le carnet diététique (PDF personnel) a été vérifié mais **n'est pas
+  stocké** : ne jamais copier dans le dépôt de données identifiantes (noms, téléphone).
+- Recettes : les desserts (laitage, fruit) sont des **accompagnements** structurés
+  (`Recipe.accompaniments`), pas du texte ; tubercules pesés cuits.
 - **Programme** : opérations pures dans `domain/nutrition-plan/editing.ts` ; affichage des
   quantités via `domain/formatting/quantity.ts` (ne jamais formater une quantité à la main).
 - **Dépendances** : n'en ajouter qu'avec justification (noter la décision dans la spec technique).

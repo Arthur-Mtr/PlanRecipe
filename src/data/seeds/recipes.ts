@@ -1,6 +1,13 @@
-import type { Quantity, Recipe, RecipeIngredient, RecipeIngredientRole } from '@/domain/models';
+import type {
+  Quantity,
+  Recipe,
+  RecipeAccompaniment,
+  RecipeIngredient,
+  RecipeIngredientRole,
+} from '@/domain/models';
 import { seedId } from '@/utils/id';
-import { grams, millilitres, seedTimestamps, units } from './helpers';
+import { EQUIVALENCE_TABLE_IDS } from './equivalence-tables';
+import { grams, millilitres, portions, seedTimestamps, units } from './helpers';
 import { INGREDIENT_IDS } from './ingredients';
 
 /**
@@ -50,7 +57,19 @@ const SALT_PEPPER: [string, undefined, RecipeIngredientRole, LineOptions][] = [
 const FRIDGE =
   'Conserver la deuxième portion au réfrigérateur (4 °C maximum) après un refroidissement rapide.';
 const FRIDGE_RICE = `${FRIDGE} Particulièrement important pour les plats contenant du riz.`;
-const YOGURT_AND_FRUIT = 'Dessert par repas : 1 yaourt nature et 1 portion de fruit.';
+/** Desserts du carnet : 1 yaourt nature (125 g) et/ou 1 portion de fruit au choix, par portion. */
+const yogurt = (recipeKey: string): RecipeAccompaniment => ({
+  id: seedId('recipe-side', `${recipeKey}-yogurt`),
+  label: 'Yaourt nature',
+  target: { type: 'ingredient', ingredientId: ingredientId('plain-yogurt') },
+  quantityPerPortion: grams(125),
+});
+const fruit = (recipeKey: string): RecipeAccompaniment => ({
+  id: seedId('recipe-side', `${recipeKey}-fruit`),
+  label: 'Fruit au choix',
+  target: { type: 'equivalence', tableId: EQUIVALENCE_TABLE_IDS.fruit },
+  quantityPerPortion: portions(1),
+});
 
 const base = {
   category: 'Plat principal',
@@ -95,7 +114,7 @@ export const NOTEBOOK_RECIPES: readonly Recipe[] = [
       "Laisser mijoter 5 minutes, jusqu'à cuisson complète du poulet.",
       'Répartir le riz et le poulet en deux portions égales.',
     ],
-    servingNotes: YOGURT_AND_FRUIT,
+    accompaniments: [yogurt('chicken-cream-mushrooms'), fruit('chicken-cream-mushrooms')],
     storageNotes: FRIDGE_RICE,
   },
   {
@@ -129,7 +148,8 @@ export const NOTEBOOK_RECIPES: readonly Recipe[] = [
       "Égoutter les pâtes et incorporer le beurre ainsi que les 20 g d'huile d'olive restants.",
       'Répartir en deux portions et ajouter 15 g de parmesan par portion.',
     ],
-    servingNotes: 'Dessert par repas : 1 portion de fruit. Le parmesan remplace le laitage.',
+    accompaniments: [fruit('pasta-bolognese')],
+    servingNotes: 'Le parmesan remplace le laitage.',
     storageNotes: FRIDGE,
   },
   {
@@ -161,7 +181,7 @@ export const NOTEBOOK_RECIPES: readonly Recipe[] = [
       "Ajouter l'huile de sésame au riz et aux brocolis.",
       'Répartir en deux portions et ajouter 15 g de graines de sésame par portion.',
     ],
-    servingNotes: YOGURT_AND_FRUIT,
+    accompaniments: [yogurt('salmon-teriyaki'), fruit('salmon-teriyaki')],
     storageNotes: FRIDGE_RICE,
   },
   {
@@ -197,7 +217,8 @@ export const NOTEBOOK_RECIPES: readonly Recipe[] = [
       'Réchauffer les tortillas.',
       "Répartir la garniture, le guacamole, la crème fraîche et l'emmental en deux portions égales.",
     ],
-    servingNotes: "Dessert par repas : 1 portion de fruit. L'emmental remplace le laitage.",
+    accompaniments: [fruit('chicken-fajitas')],
+    servingNotes: "L'emmental remplace le laitage.",
     storageNotes: `Conserver séparément la garniture, les tortillas, la crème et le guacamole pour assembler les fajitas le lendemain midi. ${FRIDGE}`,
   },
   {
@@ -231,7 +252,7 @@ export const NOTEBOOK_RECIPES: readonly Recipe[] = [
       "Laisser mijoter 5 minutes, jusqu'à cuisson complète du poulet.",
       'Répartir la semoule et le poulet curry coco en deux portions égales.',
     ],
-    servingNotes: YOGURT_AND_FRUIT,
+    accompaniments: [yogurt('chicken-coconut-curry'), fruit('chicken-coconut-curry')],
     storageNotes: FRIDGE,
   },
   {
@@ -246,9 +267,9 @@ export const NOTEBOOK_RECIPES: readonly Recipe[] = [
       [ingredientId('cod'), grams(360, 'raw'), 'main', { notes: 'Filets' }],
       [
         ingredientId('potatoes'),
-        grams(1100, 'raw'),
+        grams(900, 'cooked'),
         'main',
-        { notes: 'Environ 1,1 kg crues, soit ≈ 450 g cuites par portion (selon les pertes)' },
+        { notes: 'Pesées cuites (tubercule) : ≈ 1,1 kg crues à l’achat, selon les pertes' },
       ],
       [ingredientId('cherry-tomatoes'), grams(250), 'main'],
       [ingredientId('light-cream'), grams(120), 'main'],
@@ -271,7 +292,7 @@ export const NOTEBOOK_RECIPES: readonly Recipe[] = [
       'Ajouter progressivement le jus de citron hors du feu.',
       'Répartir le cabillaud, les pommes de terre, les tomates et la sauce en deux portions égales.',
     ],
-    servingNotes: YOGURT_AND_FRUIT,
+    accompaniments: [yogurt('cod-roasted-potatoes'), fruit('cod-roasted-potatoes')],
     storageNotes: FRIDGE,
   },
 ];

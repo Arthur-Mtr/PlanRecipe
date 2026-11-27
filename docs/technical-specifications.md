@@ -56,20 +56,20 @@ L'ancien module « Dashboard » est absorbé par la vue Aujourd'hui ; il n'exist
 
 ## 3. Modèles de données (`src/domain/models`)
 
-| Modèle             | Rôle                     | Points clés                                                                                                                                       |
-| ------------------ | ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `BaseEntity`       | id, createdAt, updatedAt | id stable (UUID ou `seed:<kind>:<key>`)                                                                                                           |
-| `Quantity`         | montant + unité + état   | unités `g`, `ml`, `unit`, `portion`, `tbsp`, `tsp`, `pinch` ; état `raw`/`cooked`/`notApplicable`                                                 |
-| `QuantitySpec`     | quantité prescrite       | `kind` exact/minimum/approximate/maximum, `optional`                                                                                              |
-| `NutritionPlan`    | programme alimentaire    | `slots: MealSlot[]`, `fatPortionsRule` (portions, créneaux, `defaultSourceIngredientId`), recommandations                                         |
-| `MealSlot`         | créneau                  | mode `fixed`/`variable`, `autoAddToPlanner`, heure indicative, composants                                                                         |
-| `MealComponent`    | élément attendu          | cible : ingrédient, ligne/table d'équivalence ou texte libre ; `spec?` (absent = selon préparation) ; `substitutesComponentId` (pain ↔ féculents) |
-| `Ingredient`       | aliment                  | catégorie, unités autorisées, état de référence, `equivalenceRefs[]` (plusieurs familles), rayon, `nutritionPer100g?` (V2)                        |
-| `EquivalenceTable` | table du carnet          | `family`, `references: Quantity[]`, `rows[].values` alignées sur les références                                                                   |
-| `Recipe`           | recette                  | ingrédients `main`/`secondary` (quantité facultative = selon les goûts), étapes, temps (dont total), `servingNotes`, conservation                 |
-| `PlannedMeal`      | repas planifié           | **instantané** : `items[]` avec nom et quantité copiés, `slotNameSnapshot`, `recipeNameSnapshot`, `nutritionPlanId`                               |
-| `InventoryItem`    | stock                    | ingrédient + quantité                                                                                                                             |
-| `ShoppingList`     | liste de courses         | période, items générés ou manuels, `checked` persistant                                                                                           |
+| Modèle             | Rôle                     | Points clés                                                                                                                                                                           |
+| ------------------ | ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `BaseEntity`       | id, createdAt, updatedAt | id stable (UUID ou `seed:<kind>:<key>`)                                                                                                                                               |
+| `Quantity`         | montant + unité + état   | unités `g`, `ml`, `unit`, `portion`, `tbsp`, `tsp`, `pinch` ; état `raw`/`cooked`/`notApplicable`                                                                                     |
+| `QuantitySpec`     | quantité prescrite       | `kind` exact/minimum/approximate/maximum, `optional`                                                                                                                                  |
+| `NutritionPlan`    | programme alimentaire    | `slots: MealSlot[]`, `fatPortionsRule` (portions, créneaux, `defaultSourceIngredientId`), recommandations                                                                             |
+| `MealSlot`         | créneau                  | mode `fixed`/`variable`, `autoAddToPlanner`, heure indicative, composants                                                                                                             |
+| `MealComponent`    | élément attendu          | cible : ingrédient, ligne/table d'équivalence ou texte libre ; `spec?` (absent = selon préparation) ; `substitutesComponentId` (pain ↔ féculents)                                     |
+| `Ingredient`       | aliment                  | catégorie, unités autorisées, état de référence, `equivalenceRefs[]` (plusieurs familles), rayon, `nutritionPer100g?` (V2)                                                            |
+| `EquivalenceTable` | table du carnet          | `family`, `references: Quantity[]`, `rows[].values` alignées sur les références                                                                                                       |
+| `Recipe`           | recette                  | ingrédients `main`/`secondary` (quantité facultative = selon les goûts), `accompaniments` (par portion : ingrédient ou famille au choix), étapes, temps, `servingNotes`, conservation |
+| `PlannedMeal`      | repas planifié           | **instantané** : `items[]` avec nom et quantité copiés, `slotNameSnapshot`, `recipeNameSnapshot`, `nutritionPlanId`                                                                   |
+| `InventoryItem`    | stock                    | ingrédient + quantité                                                                                                                                                                 |
+| `ShoppingList`     | liste de courses         | période, items générés ou manuels, `checked` persistant                                                                                                                               |
 
 Les tables d'équivalences sont des données (store dédié + seeds), indépendantes de l'interface.
 Les tables « 1 portion » (lipides, laitiers, fruits) utilisent une référence unique `1 portion`.
@@ -132,6 +132,8 @@ contrôle de cohérence ingrédient ↔ ligne (`refIssue`).
 | `recipe-notebook-ingredient-fixes` v1 | Persil (c. à soupe), piment (pincée), tortillas et graines de sésame rattachées au carnet — via `updateIfUnmodified`                                                                                          |
 | `pdm6-vegetables-category` v1         | Légumes du déjeuner/dîner rattachés à la catégorie « Légumes » — via `updateIfUnmodified`                                                                                                                     |
 | `recipe-notebook` v1                  | Les 6 recettes du carnet du Product Owner                                                                                                                                                                     |
+| `recipe-notebook-dietitian-check` v1  | Accompagnements (yaourt, fruit au choix) et pommes de terre pesées cuites — via `updateIfUnmodified`                                                                                                          |
+| `pdm6-dietitian-advice` v1            | Conseils complets du carnet du diététicien dans les recommandations — via `updateIfUnmodified`                                                                                                                |
 
 `updateIfUnmodified` (services/storage/seeding.ts) ne remplace une entité de démarrage que si
 elle existe encore et que son `updatedAt` vaut toujours la date du seed : toute modification

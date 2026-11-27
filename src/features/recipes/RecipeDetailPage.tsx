@@ -147,11 +147,28 @@ export function RecipeDetailPage() {
         </section>
       )}
 
+      {(recipe.accompaniments?.length ?? 0) > 0 && (
+        <section className={styles.section} aria-labelledby="sides-title">
+          <h2 id="sides-title" className={styles.sectionTitle}>
+            Avec chaque portion
+          </h2>
+          <List label="Accompagnements">
+            {recipe.accompaniments?.map((side) => (
+              <ListItem
+                key={side.id}
+                title={side.label}
+                trailing={formatQuantity(side.quantityPerPortion)}
+              />
+            ))}
+          </List>
+        </section>
+      )}
+
       {(recipe.servingNotes || recipe.storageNotes) && (
         <Card className={styles.notes}>
           {recipe.servingNotes && (
             <p>
-              <strong>À chaque repas : </strong>
+              <strong>Service : </strong>
               {recipe.servingNotes}
             </p>
           )}

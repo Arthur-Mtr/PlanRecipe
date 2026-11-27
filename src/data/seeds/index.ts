@@ -67,6 +67,19 @@ export const SEEDS: readonly Seed[] = [
     version: 1,
     apply: (storage) => insertMissing(storage, 'recipes', NOTEBOOK_RECIPES),
   },
+  {
+    // Vérification avec le carnet du diététicien : desserts en accompagnements, pommes de
+    // terre pesées cuites (tubercules) — recettes non modifiées uniquement.
+    id: 'recipe-notebook-dietitian-check',
+    version: 1,
+    apply: (storage) => updateIfUnmodified(storage, 'recipes', NOTEBOOK_RECIPES, SEED_DATE),
+  },
+  {
+    // Conseils complets de la fiche du diététicien — programme non modifié uniquement.
+    id: 'pdm6-dietitian-advice',
+    version: 1,
+    apply: (storage) => updateIfUnmodified(storage, 'nutritionPlans', [PDM6_PLAN], SEED_DATE),
+  },
 ];
 
 export { EQUIVALENCE_TABLE_IDS, EQUIVALENCE_TABLES } from './equivalence-tables';

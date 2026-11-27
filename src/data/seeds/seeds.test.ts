@@ -31,6 +31,16 @@ describe('Carnet de recettes', () => {
           expect(ingredient?.allowedUnits, ingredient?.name).toContain(line.quantity.unit);
         }
       }
+      for (const side of recipe.accompaniments ?? []) {
+        const target = side.target;
+        if (target.type === 'ingredient') {
+          const ingredient = ingredientsById.get(target.ingredientId);
+          expect(ingredient, side.label).toBeDefined();
+          expect(ingredient?.allowedUnits).toContain(side.quantityPerPortion.unit);
+        } else {
+          expect(EQUIVALENCE_TABLES.some((t) => t.id === target.tableId)).toBe(true);
+        }
+      }
     },
   );
 });

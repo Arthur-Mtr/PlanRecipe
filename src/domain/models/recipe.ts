@@ -17,6 +17,22 @@ export interface RecipeIngredient {
   notes?: string;
 }
 
+/** Ce qu'est un accompagnement : un ingrédient précis, ou « au choix » dans une famille du carnet. */
+export type AccompanimentTarget =
+  { type: 'ingredient'; ingredientId: EntityId } | { type: 'equivalence'; tableId: EntityId };
+
+/**
+ * Élément servi avec chaque portion, hors préparation (ex. 1 yaourt nature, 1 portion de fruit
+ * au choix). Il compte dans la conformité au programme et alimentera planning et courses.
+ */
+export interface RecipeAccompaniment {
+  id: EntityId;
+  label: string;
+  target: AccompanimentTarget;
+  /** Quantité pour une portion (ex. 125 g, 1 portion). */
+  quantityPerPortion: Quantity;
+}
+
 export interface Recipe extends BaseEntity {
   name: string;
   description?: string;
@@ -30,7 +46,9 @@ export interface Recipe extends BaseEntity {
   servings: number;
   ingredients: RecipeIngredient[];
   steps: string[];
-  /** À servir avec chaque repas (ex. « 1 yaourt nature et 1 portion de fruit »). */
+  /** À servir avec chaque portion (laitage, fruit…), comptés dans la conformité. */
+  accompaniments?: RecipeAccompaniment[];
+  /** Remarque libre sur le service (ex. « le parmesan remplace le laitage »). */
   servingNotes?: string;
   storageNotes?: string;
   tags: string[];

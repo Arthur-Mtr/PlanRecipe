@@ -107,6 +107,18 @@ Légende : ✅ terminé et vérifié · 🚧 en cours · ⏳ à faire · ❓ en 
 - ✅ Vérifications : typecheck, lint, 238 tests, build ; contrôle visuel mobile et desktop
 - ⏳ Image de recette (prévue dans le modèle, non implémentée)
 
+### Vérification avec le carnet du diététicien (2026-11-27)
+
+- ✅ Programme et tables d'équivalences comparés au PDF : identiques
+- ✅ Matières grasses : « environ 3 portions » (tolérance ±10 %, selon le carnet)
+- ✅ Pommes de terre pesées cuites dans les recettes (tubercules)
+- ✅ Accompagnements de recette (yaourt, fruit au choix) comptés dans la conformité ;
+  éditables dans l'éditeur
+- ✅ Conseils complets du diététicien ajoutés aux recommandations du programme
+- ✅ Les 6 recettes sont conformes ; seuls les légumes des fajitas (poivrons à la pièce)
+  restent « non vérifiables »
+- ✅ Vérifications : typecheck, lint, 241 tests, build ; contrôle visuel
+
 ## Décisions validées (Product Owner, 2026-11-27)
 
 Détail dans `docs/functional-specifications.md` § 2 et § 3.2.
@@ -129,8 +141,9 @@ Détail dans `docs/functional-specifications.md` § 2 et § 3.2.
 3. ❓ **Lignes glucidiques sans rapport constant** (légumineuses, marrons, biscottes) pour
    150 g crus : à valider au cas par cas.
 4. ✅ ~~Tortillas~~ : comptées gramme pour gramme comme le pain non blanc (carnet de recettes).
-5. ❓ **Pommes de terre** : le carnet de recettes indique ≈ 1,1 kg crues pour 2 × 450 g cuites
-   (rapport ≈ 1,22). Valider ce rapport cuit → cru pour l'analyse et les courses.
+5. ❓ **Pommes de terre — achat** : recettes désormais en poids cuit (règle du carnet pour les
+   tubercules), donc l'analyse est résolue. Reste pour les courses (phase 8) : valider le
+   rapport cuit → cru ≈ 1,22 (≈ 1,1 kg crues pour 900 g cuites, carnet de recettes).
 6. ✅ ~~Huiles~~ : en grammes (carnet de recettes) ; aucune conversion g ↔ ml.
 7. ❓ **Tolérances de conformité** (proposées) : ±2 % pour une quantité fixe, ±10 % pour
    « environ ».

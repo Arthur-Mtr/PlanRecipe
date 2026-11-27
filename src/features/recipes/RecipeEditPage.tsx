@@ -17,11 +17,12 @@ import {
   TextField,
 } from '@/components/ui';
 import { formatQuantity } from '@/domain/formatting/quantity';
-import type { Recipe, RecipeIngredient } from '@/domain/models';
+import type { Recipe, RecipeAccompaniment, RecipeIngredient } from '@/domain/models';
 import { validateRecipe } from '@/domain/recipes/library';
 import type { AnalysisContext } from '@/domain/recipes/program-check';
 import { createId } from '@/utils/id';
 import { parseDecimal } from '@/utils/number';
+import { AccompanimentSheet } from './AccompanimentSheet';
 import { IngredientLineSheet } from './IngredientLineSheet';
 import { useRecipeLibrary } from './useRecipeLibrary';
 import styles from './Recipes.module.scss';
@@ -103,6 +104,8 @@ function RecipeForm({ recipe, context, onSave, onDelete }: RecipeFormProps) {
   const [storageNotes, setStorageNotes] = useState(recipe?.storageNotes ?? '');
   const [tags, setTags] = useState(recipe?.tags.join(', ') ?? '');
   const [editingLine, setEditingLine] = useState<RecipeIngredient | 'new' | null>(null);
+  const [sides, setSides] = useState<RecipeAccompaniment[]>(recipe?.accompaniments ?? []);
+  const [editingSide, setEditingSide] = useState<RecipeAccompaniment | 'new' | null>(null);
   const [submitted, setSubmitted] = useState(false);
   const [saving, setSaving] = useState(false);
 
@@ -143,6 +146,7 @@ function RecipeForm({ recipe, context, onSave, onDelete }: RecipeFormProps) {
     if (prepTime.value !== undefined) next.prepTimeMinutes = prepTime.value;
     if (cookTime.value !== undefined) next.cookTimeMinutes = cookTime.value;
     if (totalTime.value !== undefined) next.totalTimeMinutes = totalTime.value;
+    if (sides.length > 0) next.accompaniments = sides;
     if (servingNotes.trim()) next.servingNotes = servingNotes.trim();
     if (storageNotes.trim()) next.storageNotes = storageNotes.trim();
     if (recipe?.imageId) next.imageId = recipe.imageId;
@@ -256,6 +260,42 @@ function RecipeForm({ recipe, context, onSave, onDelete }: RecipeFormProps) {
           )}
         </section>
 
+        <section className={styles.section} aria-labelledby="edit-sides-title">
+          <div className={styles.sectionHeader}>
+            <h2 id="edit-sides-title" className={styles.sectionTitle}>
+              Avec chaque portion
+            </h2>
+            <Button
+              size="sm"
+              variant="secondary"
+              icon="plus"
+              onClick={() => {
+                setEditingSide('new');
+              }}
+            >
+              Ajouter un accompagnement
+            </Button>
+          </div>
+          {sides.length > 0 ? (
+            <List label="Accompagnements">
+              {sides.map((side) => (
+                <ListItem
+                  key={side.id}
+                  title={side.label}
+                  trailing={formatQuantity(side.quantityPerPortion)}
+                  onClick={() => {
+                    setEditingSide(side);
+                  }}
+                />
+              ))}
+            </List>
+          ) : (
+            <p className={styles.muted}>
+              Laitage, fruit… servis en plus du plat : ils comptent dans la conformité.
+            </p>
+          )}
+        </section>
+
         <Card className={styles.form}>
           <TextAreaField
             label="Préparation"
@@ -265,11 +305,11 @@ function RecipeForm({ recipe, context, onSave, onDelete }: RecipeFormProps) {
             hint="Une étape par ligne."
           />
           <TextAreaField
-            label="À servir à chaque repas"
+            label="Remarque de service"
             value={servingNotes}
             onChange={setServingNotes}
             rows={2}
-            placeholder="Ex. 1 yaourt nature et 1 portion de fruit."
+            placeholder="Ex. le parmesan remplace le laitage."
           />
           <TextAreaField
             label="Conservation"
@@ -329,6 +369,30 @@ function RecipeForm({ recipe, context, onSave, onDelete }: RecipeFormProps) {
           onDelete={(lineId) => {
             setLines((current) => current.filter((l) => l.id !== lineId));
             setEditingLine(null);
+          }}
+        />
+      )}
+
+      {editingSide && (
+        <AccompanimentSheet
+          key={editingSide === 'new' ? 'new-side' : editingSide.id}
+          accompaniment={editingSide === 'new' ? undefined : editingSide}
+          ingredients={context.ingredients}
+          tables={context.tables}
+          onClose={() => {
+            setEditingSide(null);
+          }}
+          onSave={(saved) => {
+            setSides((current) =>
+              current.some((s) => s.id === saved.id)
+                ? current.map((s) => (s.id === saved.id ? saved : s))
+                : [...current, saved],
+            );
+            setEditingSide(null);
+          }}
+          onDelete={(id) => {
+            setSides((current) => current.filter((s) => s.id !== id));
+            setEditingSide(null);
           }}
         />
       )}

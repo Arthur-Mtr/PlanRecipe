@@ -37,7 +37,7 @@ export function proposeAdaptation(
       const canScale =
         total &&
         total.amount > 0 &&
-        check.contributions.every((c) => c.reference && c.line.role === 'main');
+        check.contributions.every((c) => c.reference && c.line?.role === 'main');
       if (!canScale) {
         notes.push(
           `${check.label} : ajustement automatique impossible (ligne non convertible ou secondaire).`,
@@ -45,11 +45,11 @@ export function proposeAdaptation(
         continue;
       }
       const factor = target.quantity.amount / total.amount;
-      const lineIds = new Set(check.contributions.map((c) => c.line.id));
+      const lineIds = new Set(check.contributions.flatMap((c) => (c.line ? [c.line.id] : [])));
       ingredients = ingredients.map((line) => {
         if (!lineIds.has(line.id) || !line.quantity) return line;
         const quantity = scaleQuantity(line.quantity, factor, true);
-        const name = check.contributions.find((c) => c.line.id === line.id)?.ingredientName ?? '';
+        const name = check.contributions.find((c) => c.line?.id === line.id)?.ingredientName ?? '';
         changes.push(`${name} : ${formatQuantity(line.quantity)} → ${formatQuantity(quantity)}`);
         return { ...line, quantity };
       });

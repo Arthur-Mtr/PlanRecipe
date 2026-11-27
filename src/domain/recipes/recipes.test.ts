@@ -71,20 +71,30 @@ describe('Analyse des recettes du carnet (par portion)', () => {
     }
   });
 
-  it('ne convertit pas les pommes de terre pesées crues (le carnet donne le poids cuit)', () => {
+  it('compte les pommes de terre pesées cuites (tubercules) : 450 g cuits = 150 g de référence', () => {
     const s = summary(recipe(RECIPE_IDS.cod));
-    expect(s.status('carbohydrate')).toBe('unknown');
-    const potatoes = s.analysis.checks
-      .find((c) => c.key === 'carbohydrate')
-      ?.contributions.find((c) => c.ingredientName === 'Pommes de terre');
-    expect(potatoes?.issue).toMatch(/pesée/);
+    expect(s.status('carbohydrate')).toBe('ok');
+    expect(s.total('carbohydrate')).toBe(150);
   });
 
-  it('reconnaît le fromage comme laitage (bolognaise, fajitas) et signale le dessert ailleurs', () => {
-    expect(summary(recipe(RECIPE_IDS.bolognese)).status('dairy')).toBe('ok');
-    expect(summary(recipe(RECIPE_IDS.fajitas)).status('dairy')).toBe('ok');
-    expect(summary(recipe(RECIPE_IDS.chickenMushrooms)).status('dairy')).toBe('below');
-    expect(summary(recipe(RECIPE_IDS.chickenMushrooms)).status('fruit')).toBe('below');
+  it('compte le laitage et le fruit servis en accompagnement, et le fromage des recettes', () => {
+    for (const r of NOTEBOOK_RECIPES) {
+      expect(summary(r).status('dairy'), r.name).toBe('ok');
+      expect(summary(r).status('fruit'), r.name).toBe('ok');
+    }
+    // Sans accompagnement : laitage et fruit à compléter.
+    const bare = { ...recipe(RECIPE_IDS.chickenMushrooms), accompaniments: [] };
+    expect(summary(bare).status('dairy')).toBe('below');
+    expect(summary(bare).status('fruit')).toBe('below');
+  });
+
+  it('rend toutes les recettes du carnet conformes (seuls les légumes à la pièce restent à vérifier)', () => {
+    for (const r of NOTEBOOK_RECIPES) {
+      const nonCompliant = summary(r)
+        .analysis.checks.filter((c) => c.status !== 'ok')
+        .map((c) => c.key);
+      expect(nonCompliant, r.name).toEqual(r.id === RECIPE_IDS.fajitas ? ['vegetables'] : []);
+    }
   });
 
   it('compte les légumes en grammes et signale ceux comptés à la pièce', () => {
@@ -100,7 +110,7 @@ describe('Adaptation au programme', () => {
     const proposal = proposeAdaptation(r, analyzeRecipe(r, context), () => 'new');
     expect(proposal.changes).toEqual([]);
     expect(proposal.recipe.ingredients).toEqual(r.ingredients);
-    expect(proposal.notes).toContain('Fruit : à compléter au repas (ex. en dessert).');
+    expect(proposal.notes).toEqual([]);
   });
 
   it('ajuste les ingrédients principaux et complète les matières grasses', () => {

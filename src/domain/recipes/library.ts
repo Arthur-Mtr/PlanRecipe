@@ -71,6 +71,9 @@ export function duplicateRecipe(recipe: Recipe, createId: () => EntityId, now: s
     id: createId(),
     name: `${recipe.name} (copie)`,
     ingredients: recipe.ingredients.map((line) => ({ ...line, id: createId() })),
+    ...(recipe.accompaniments
+      ? { accompaniments: recipe.accompaniments.map((side) => ({ ...side, id: createId() })) }
+      : {}),
     steps: [...recipe.steps],
     tags: [...recipe.tags],
     createdAt: now,

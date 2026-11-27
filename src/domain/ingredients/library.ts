@@ -109,7 +109,11 @@ export function findIngredientUsages(ingredientId: EntityId, data: UsageData): s
   }
 
   for (const recipe of data.recipes) {
-    if (recipe.ingredients.some((item) => item.ingredientId === ingredientId)) {
+    const inPreparation = recipe.ingredients.some((item) => item.ingredientId === ingredientId);
+    const asSide = (recipe.accompaniments ?? []).some(
+      (side) => side.target.type === 'ingredient' && side.target.ingredientId === ingredientId,
+    );
+    if (inPreparation || asSide) {
       usages.push(`Recette : ${recipe.name}`);
     }
   }
