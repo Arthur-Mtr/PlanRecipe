@@ -34,6 +34,26 @@ export async function insertMissing<K extends SeedableStore>(
   if (missing.length > 0) await repository.putMany(missing);
 }
 
+/**
+ * Corrige des entités de démarrage **jamais modifiées par l'utilisateur** : une entité n'est
+ * remplacée que si elle existe encore et que son `updatedAt` vaut toujours `seedUpdatedAt`.
+ * Une entité supprimée ou modifiée par l'utilisateur est laissée telle quelle.
+ */
+export async function updateIfUnmodified<K extends SeedableStore>(
+  storage: AppStorage,
+  store: K,
+  entities: readonly StoreEntity<K>[],
+  seedUpdatedAt: string,
+): Promise<void> {
+  const repository = storage[store] as unknown as Repository<StoreEntity<K>>;
+  const updates: StoreEntity<K>[] = [];
+  for (const entity of entities) {
+    const existing = await repository.getById(entity.id);
+    if (existing?.updatedAt === seedUpdatedAt) updates.push(entity);
+  }
+  if (updates.length > 0) await repository.putMany(updates);
+}
+
 export async function runSeeds(storage: AppStorage, seeds: readonly Seed[]): Promise<string[]> {
   const applied = (await storage.meta.get<Record<string, number>>(APPLIED_SEEDS_KEY)) ?? {};
   const ran: string[] = [];

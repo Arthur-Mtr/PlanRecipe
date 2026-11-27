@@ -1,9 +1,14 @@
-import { insertMissing, type Seed } from '@/services/storage';
+import { insertMissing, updateIfUnmodified, type Seed } from '@/services/storage';
 import { EQUIVALENCE_TABLES } from './equivalence-tables';
-import { SEED_INGREDIENTS } from './ingredients';
 import { SEED_DATE } from './helpers';
+import { SEED_INGREDIENTS } from './ingredients';
 import { PDM6_PLAN } from './pdm6-plan';
-import { OBSOLETE_STARTER_IDS, STARTER_INGREDIENTS } from './starter-ingredients';
+import { NOTEBOOK_RECIPES } from './recipes';
+import {
+  OBSOLETE_STARTER_IDS,
+  RECIPE_NOTEBOOK_INGREDIENT_FIXES,
+  STARTER_INGREDIENTS,
+} from './starter-ingredients';
 
 /**
  * Données de démarrage appliquées à l'ouverture de l'application (voir `runSeeds`).
@@ -43,9 +48,29 @@ export const SEEDS: readonly Seed[] = [
     version: 1,
     apply: (storage) => insertMissing(storage, 'ingredients', STARTER_INGREDIENTS),
   },
+  {
+    // Phase 5 : unités et équivalences ajustées d'après le carnet de recettes (si intacts).
+    id: 'recipe-notebook-ingredient-fixes',
+    version: 1,
+    apply: (storage) =>
+      updateIfUnmodified(storage, 'ingredients', RECIPE_NOTEBOOK_INGREDIENT_FIXES, SEED_DATE),
+  },
+  {
+    // Phase 5 : légumes du déjeuner et du dîner rattachés à la catégorie « Légumes » (si intact).
+    id: 'pdm6-vegetables-category',
+    version: 1,
+    apply: (storage) => updateIfUnmodified(storage, 'nutritionPlans', [PDM6_PLAN], SEED_DATE),
+  },
+  {
+    // Phase 5 : carnet de recettes du Product Owner.
+    id: 'recipe-notebook',
+    version: 1,
+    apply: (storage) => insertMissing(storage, 'recipes', NOTEBOOK_RECIPES),
+  },
 ];
 
 export { EQUIVALENCE_TABLE_IDS, EQUIVALENCE_TABLES } from './equivalence-tables';
 export { INGREDIENT_IDS, SEED_INGREDIENTS } from './ingredients';
 export { STARTER_INGREDIENTS } from './starter-ingredients';
 export { PDM6_PLAN, PDM6_PLAN_ID, PDM6_SLOT_IDS } from './pdm6-plan';
+export { NOTEBOOK_RECIPES, RECIPE_IDS } from './recipes';

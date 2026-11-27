@@ -18,6 +18,7 @@ import {
   SearchBar,
   SelectField,
   Sheet,
+  TextAreaField,
   TextField,
   useToast,
 } from '@/components/ui';
@@ -125,6 +126,13 @@ export function DesignSystemPage() {
             ]}
           />
           <Checkbox label="Ingrédient facultatif" checked={checked} onChange={setChecked} />
+          <TextAreaField
+            label="Préparation"
+            value={name}
+            onChange={setName}
+            rows={3}
+            hint="Texte sur plusieurs lignes (une étape par ligne)."
+          />
         </Card>
       </Section>
 

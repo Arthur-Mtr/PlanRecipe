@@ -5,10 +5,11 @@
  * - `portion` : portion d'équivalence définie par le programme (ex. « une portion de fruit »).
  * - `tbsp` : cuillère à soupe (ex. sauce dans les équivalences lipidiques).
  * - `tsp` : cuillère à café (épices).
+ * - `pinch` : pincée (épices).
  *
  * Aucune conversion entre ces unités n'est faite sans règle explicite.
  */
-export const UNITS = ['g', 'ml', 'unit', 'portion', 'tbsp', 'tsp'] as const;
+export const UNITS = ['g', 'ml', 'unit', 'portion', 'tbsp', 'tsp', 'pinch'] as const;
 export type Unit = (typeof UNITS)[number];
 
 /** État de pesée d'un aliment. `notApplicable` pour les aliments sans distinction cru/cuit. */

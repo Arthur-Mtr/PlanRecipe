@@ -72,7 +72,7 @@ function mainMealComponents(slot: string): MealComponent[] {
     {
       id: componentId(slot, 'vegetables'),
       label: 'Légumes crus ou cuits',
-      target: { type: 'free', description: 'Légumes crus ou cuits' },
+      target: { type: 'category', category: 'vegetables' },
       spec: { quantity: grams(100), kind: 'minimum', optional: false },
     },
     {

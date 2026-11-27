@@ -6,6 +6,8 @@ import { TodayView } from '@/features/meal-planner/TodayView';
 import { WeekView } from '@/features/meal-planner/WeekView';
 import { NotFoundPage } from '@/features/not-found/NotFoundPage';
 import { NutritionPlanPage } from '@/features/nutrition-plan/NutritionPlanPage';
+import { RecipeDetailPage } from '@/features/recipes/RecipeDetailPage';
+import { RecipeEditPage } from '@/features/recipes/RecipeEditPage';
 import { RecipesView } from '@/features/recipes/RecipesView';
 import { ShoppingListView } from '@/features/shopping-list/ShoppingListView';
 import { AppLayout } from '@/layouts/AppLayout';
@@ -78,6 +80,9 @@ export const routes: RouteObject[] = [
       { path: ROUTES.nutritionPlan, element: <NutritionPlanPage /> },
       // Fiche ingrédient : hors du contrôle segmenté, l'onglet Bibliothèque reste actif.
       { path: ROUTES.ingredientDetail, element: <IngredientDetailPage /> },
+      { path: ROUTES.recipeNew, element: <RecipeEditPage /> },
+      { path: ROUTES.recipeDetail, element: <RecipeDetailPage /> },
+      { path: ROUTES.recipeEdit, element: <RecipeEditPage /> },
       // Catalogue des composants : développement uniquement (exclu du build de production).
       ...(import.meta.env.DEV ? [{ path: '/design', lazy: () => import('./design-route') }] : []),
       ...Object.entries(LEGACY_REDIRECTS).map(([path, to]) => ({ path, element: redirectTo(to) })),

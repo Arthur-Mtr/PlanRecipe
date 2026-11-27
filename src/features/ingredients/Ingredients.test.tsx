@@ -123,29 +123,31 @@ describe('Fiche ingrédient et équivalences', () => {
   });
 
   it('supprime un ingrédient inutilisé puis revient à la liste', async () => {
-    const router = renderAt(detailPath('honey'));
+    const router = renderAt(detailPath('unsweetened-plant-milk'));
     await userEvent.click(await screen.findByRole('button', { name: 'Modifier' }));
     await userEvent.click(await screen.findByRole('button', { name: 'Supprimer cet ingrédient' }));
     await userEvent.click(screen.getByRole('button', { name: 'Confirmer la suppression' }));
 
     expect(await screen.findByText('Ingrédient supprimé')).toBeInTheDocument();
     expect(router.state.location.pathname).toBe('/bibliotheque/ingredients');
-    expect(await storage.ingredients.getById(seedId('ingredient', 'honey'))).toBeUndefined();
+    expect(
+      await storage.ingredients.getById(seedId('ingredient', 'unsweetened-plant-milk')),
+    ).toBeUndefined();
   });
 
   it('rattache un ingrédient à une équivalence du carnet', async () => {
-    renderAt(detailPath('wholewheat-tortillas'));
+    renderAt(detailPath('lime'));
     expect(await screen.findByText(/n'est rattaché à aucune ligne du carnet/)).toBeInTheDocument();
 
     await userEvent.click(screen.getByRole('button', { name: 'Modifier' }));
     await userEvent.selectOptions(
       screen.getByRole('combobox', { name: 'Ajouter une équivalence' }),
-      'Glucides — Pain de mie complet',
+      'Fruits — Pomme, orange ou poire',
     );
     await userEvent.click(screen.getByRole('button', { name: 'Enregistrer' }));
 
-    expect(await screen.findByRole('region', { name: 'Glucides' })).toBeInTheDocument();
-    const saved = await storage.ingredients.getById(seedId('ingredient', 'wholewheat-tortillas'));
+    expect(await screen.findByRole('region', { name: 'Fruits' })).toBeInTheDocument();
+    const saved = await storage.ingredients.getById(seedId('ingredient', 'lime'));
     expect(saved?.equivalenceRefs).toHaveLength(1);
   });
 });

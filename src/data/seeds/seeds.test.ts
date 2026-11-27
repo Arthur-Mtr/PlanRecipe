@@ -6,7 +6,34 @@ import { EQUIVALENCE_TABLES } from './equivalence-tables';
 import { SEEDS } from './index';
 import { SEED_INGREDIENTS } from './ingredients';
 import { PDM6_PLAN, PDM6_SLOT_IDS } from './pdm6-plan';
+import { NOTEBOOK_RECIPES } from './recipes';
 import { STARTER_INGREDIENTS } from './starter-ingredients';
+
+describe('Carnet de recettes', () => {
+  const ingredientsById = new Map(
+    [...SEED_INGREDIENTS, ...STARTER_INGREDIENTS].map((i) => [i.id, i]),
+  );
+
+  it('contient les six recettes de la semaine, en 2 portions', () => {
+    expect(NOTEBOOK_RECIPES.map((r) => r.name)).toHaveLength(6);
+    expect(NOTEBOOK_RECIPES.every((r) => r.servings === 2)).toBe(true);
+  });
+
+  it.each(NOTEBOOK_RECIPES.map((r) => [r.name, r] as const))(
+    '%s : ingrédients existants, unités autorisées, identifiants uniques',
+    (_name, recipe) => {
+      expect(new Set(recipe.ingredients.map((l) => l.id)).size).toBe(recipe.ingredients.length);
+      for (const line of recipe.ingredients) {
+        const ingredient = ingredientsById.get(line.ingredientId);
+        expect(ingredient, line.ingredientId).toBeDefined();
+        if (line.quantity) {
+          expect(isValidQuantity(line.quantity)).toBe(true);
+          expect(ingredient?.allowedUnits, ingredient?.name).toContain(line.quantity.unit);
+        }
+      }
+    },
+  );
+});
 
 const tablesById = new Map(EQUIVALENCE_TABLES.map((t) => [t.id, t]));
 const ingredientIds = new Set(SEED_INGREDIENTS.map((i) => i.id));
@@ -123,7 +150,12 @@ describe('Application des seeds', () => {
     expect(await storage.nutritionPlans.getAll()).toHaveLength(1);
     expect(await storage.equivalenceTables.getAll()).toHaveLength(5);
 
-    await storage.nutritionPlans.put({ ...PDM6_PLAN, name: 'PDM6 modifié' });
+    // Toute modification par l'utilisateur met à jour `updatedAt` (cf. useNutritionPlan.save).
+    await storage.nutritionPlans.put({
+      ...PDM6_PLAN,
+      name: 'PDM6 modifié',
+      updatedAt: '2026-12-01T10:00:00.000Z',
+    });
     await runSeeds(
       storage,
       SEEDS.map((seed) => ({ ...seed, version: seed.version + 1 })),

@@ -80,6 +80,7 @@ src/
   domain/nutrition-plan/ opérations pures sur le programme
   domain/equivalences/ moteur de conversion du carnet
   domain/ingredients/  recherche, validation, rayons, usages
+  domain/recipes/      conformité au programme, adaptation, remplacement
   services/storage/    couche d'accès aux données (Repository, IndexedDB, migrations, seeds)
   data/seeds/          données de démarrage : tables d'équivalences, ingrédients de base, PDM6
   styles/              _tokens.scss (jetons), _mixins.scss, global.scss
@@ -115,6 +116,13 @@ Alias d'import : `@/` → `src/`.
 - **Langue** : interface et documentation en français ; code (identifiants) en anglais.
 - **Tests** : fichiers `*.test.ts(x)` à côté du code testé. Pour un écran qui lit les données :
   `createTestStorage()` (base simulée isolée + seeds) et `renderRoutes()` de `@/tests/test-utils`.
+- **Seeds et `updatedAt`** : toute modification par l'utilisateur doit mettre à jour
+  `updatedAt` (les hooks `save` le font) ; c'est ce qui protège ses données des correctifs
+  `updateIfUnmodified`. Ne jamais réécrire une entité de démarrage autrement.
+- **Recettes** : conformité via `analyzeRecipe` (`domain/recipes/program-check.ts`), à
+  réutiliser pour le planning ; quantités saisies pour la recette entière.
+- Références du Product Owner : `docs/reference/` (liste de courses type, carnet de recettes et
+  sa rotation hebdomadaire).
 - **Programme** : opérations pures dans `domain/nutrition-plan/editing.ts` ; affichage des
   quantités via `domain/formatting/quantity.ts` (ne jamais formater une quantité à la main).
 - **Dépendances** : n'en ajouter qu'avec justification (noter la décision dans la spec technique).

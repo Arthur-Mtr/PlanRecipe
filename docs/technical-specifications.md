@@ -23,6 +23,7 @@ src/
   domain/nutrition-plan/ opérations pures sur le programme (ajout, modification, suppression)
   domain/equivalences/  moteur de conversion et rattachements aux tables du carnet
   domain/ingredients/   recherche, validation, rayons, usages d'un ingrédient
+  domain/recipes/       conformité au programme, adaptation, recherche, remplacement
   services/storage/     Repository, IndexedDB, schéma/migrations, seeds
   data/seeds/           données de démarrage : tables d'équivalences, ingrédients de base, PDM6
   hooks/                hooks partagés (useAsync)
@@ -58,14 +59,14 @@ L'ancien module « Dashboard » est absorbé par la vue Aujourd'hui ; il n'exist
 | Modèle             | Rôle                     | Points clés                                                                                                                                       |
 | ------------------ | ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `BaseEntity`       | id, createdAt, updatedAt | id stable (UUID ou `seed:<kind>:<key>`)                                                                                                           |
-| `Quantity`         | montant + unité + état   | unités `g`, `ml`, `unit`, `portion`, `tbsp`, `tsp` ; état `raw`/`cooked`/`notApplicable`                                                          |
+| `Quantity`         | montant + unité + état   | unités `g`, `ml`, `unit`, `portion`, `tbsp`, `tsp`, `pinch` ; état `raw`/`cooked`/`notApplicable`                                                 |
 | `QuantitySpec`     | quantité prescrite       | `kind` exact/minimum/approximate/maximum, `optional`                                                                                              |
 | `NutritionPlan`    | programme alimentaire    | `slots: MealSlot[]`, `fatPortionsRule` (portions, créneaux, `defaultSourceIngredientId`), recommandations                                         |
 | `MealSlot`         | créneau                  | mode `fixed`/`variable`, `autoAddToPlanner`, heure indicative, composants                                                                         |
 | `MealComponent`    | élément attendu          | cible : ingrédient, ligne/table d'équivalence ou texte libre ; `spec?` (absent = selon préparation) ; `substitutesComponentId` (pain ↔ féculents) |
 | `Ingredient`       | aliment                  | catégorie, unités autorisées, état de référence, `equivalenceRefs[]` (plusieurs familles), rayon, `nutritionPer100g?` (V2)                        |
 | `EquivalenceTable` | table du carnet          | `family`, `references: Quantity[]`, `rows[].values` alignées sur les références                                                                   |
-| `Recipe`           | recette                  | ingrédients `main` (ajustables) / `secondary` (fixes), étapes, temps, conservation, image facultative                                             |
+| `Recipe`           | recette                  | ingrédients `main`/`secondary` (quantité facultative = selon les goûts), étapes, temps (dont total), `servingNotes`, conservation                 |
 | `PlannedMeal`      | repas planifié           | **instantané** : `items[]` avec nom et quantité copiés, `slotNameSnapshot`, `recipeNameSnapshot`, `nutritionPlanId`                               |
 | `InventoryItem`    | stock                    | ingrédient + quantité                                                                                                                             |
 | `ShoppingList`     | liste de courses         | période, items générés ou manuels, `checked` persistant                                                                                           |
@@ -104,18 +105,37 @@ contrôle de cohérence ingrédient ↔ ligne (`refIssue`).
 `filterIngredients`, `sortByName` (collation française), `validateIngredient`,
 `shoppingCategoryOf` (rayon saisi ou rayon par défaut de la catégorie), `findIngredientUsages`.
 
-À venir : ajustement des portions de recettes et calcul des portions de matières grasses
-(phase 5), agrégation planning → courses (phase 8).
+`domain/recipes/` (phase 5) :
+
+- `program-check.ts` — `analyzeRecipe(recipe, { ingredients, tables, plan })` : contrôles par
+  famille (`protein`, `carbohydrate`, `vegetables`, `dairy`, `fruit`, `fat`) avec cible issue du
+  premier repas variable (`referenceSlot`), total en référence, statut, contributions et raisons
+  de non-comptage ; `fatComplement` (source par défaut) et `fatExcess`. Réutilisable par le
+  planning (phase 6).
+- `adaptation.ts` — `proposeAdaptation` : mise à l'échelle des ingrédients principaux
+  (viande, féculents), complément de matières grasses, notes pour le reste.
+- `library.ts` — `filterRecipes`, `recipeCategories`, `recipeDuration`, `validateRecipe`,
+  `duplicateRecipe`, `equivalentIngredients`, `substituteQuantity` (conversion par portion).
+- `quantities.ts` — `perPortion`, `scaleQuantity`, `roundForUnit` (g/ml entiers, demi-unité).
+
+À venir : agrégation planning → courses (phase 8).
 
 ### Données de démarrage (`src/data/seeds`)
 
-| Seed                         | Contenu                                                                                                                                                                                                       |
-| ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `equivalence-tables` v1      | Les 5 tables du carnet (protides, glucides, lipides, laitiers, fruits), transcrites telles quelles                                                                                                            |
-| `base-ingredients` v1        | 7 ingrédients des repas fixes et de la règle des matières grasses (gainer, oléagineux, crème de riz, fromage blanc 0 %, flocons d'avoine, lait végétal sans sucre, huile d'olive), sans valeur nutritionnelle |
-| `pdm6-plan` v1               | Programme PDM6 : 5 créneaux, règle des matières grasses (déjeuner et dîner, 3 portions, huile d'olive), recommandations                                                                                       |
-| `cleanup-generic-starter` v1 | Retire une liste générique provisoire (présente quelques minutes en développement), uniquement pour les entrées non modifiées                                                                                 |
-| `personal-ingredients` v1    | 45 ingrédients habituels du Product Owner (liste de courses type), avec rayons et rattachements évidents au carnet                                                                                            |
+| Seed                                  | Contenu                                                                                                                                                                                                       |
+| ------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `equivalence-tables` v1               | Les 5 tables du carnet (protides, glucides, lipides, laitiers, fruits), transcrites telles quelles                                                                                                            |
+| `base-ingredients` v1                 | 7 ingrédients des repas fixes et de la règle des matières grasses (gainer, oléagineux, crème de riz, fromage blanc 0 %, flocons d'avoine, lait végétal sans sucre, huile d'olive), sans valeur nutritionnelle |
+| `pdm6-plan` v1                        | Programme PDM6 : 5 créneaux, règle des matières grasses (déjeuner et dîner, 3 portions, huile d'olive), recommandations                                                                                       |
+| `cleanup-generic-starter` v1          | Retire une liste générique provisoire (présente quelques minutes en développement), uniquement pour les entrées non modifiées                                                                                 |
+| `personal-ingredients` v1             | 45 ingrédients habituels du Product Owner (liste de courses type), avec rayons et rattachements évidents au carnet                                                                                            |
+| `recipe-notebook-ingredient-fixes` v1 | Persil (c. à soupe), piment (pincée), tortillas et graines de sésame rattachées au carnet — via `updateIfUnmodified`                                                                                          |
+| `pdm6-vegetables-category` v1         | Légumes du déjeuner/dîner rattachés à la catégorie « Légumes » — via `updateIfUnmodified`                                                                                                                     |
+| `recipe-notebook` v1                  | Les 6 recettes du carnet du Product Owner                                                                                                                                                                     |
+
+`updateIfUnmodified` (services/storage/seeding.ts) ne remplace une entité de démarrage que si
+elle existe encore et que son `updatedAt` vaut toujours la date du seed : toute modification
+par l'utilisateur (qui met à jour `updatedAt`) la protège.
 
 Identifiants stables `seed:<type>:<clé>` ; un test vérifie l'intégrité des références
 (tables, lignes, ingrédients, substitutions) et l'alignement des valeurs sur les références.
@@ -216,4 +236,8 @@ Identifiants stables `seed:<type>:<clé>` ; un test vérifie l'intégrité des r
 | 2026-11-27 | Fiche ingrédient en page dédiée (`/bibliotheque/ingredients/:id`)                    | URL partageable, retour arrière ; l'onglet Bibliothèque reste actif                       |
 | 2026-11-27 | Conversion par la colonne de référence, proportionnelle seulement à rapport constant | Applique les décisions validées sans inventer d'extrapolation                             |
 | 2026-11-27 | Rayons par défaut issus de la liste de courses du Product Owner                      | Ordre du parcours en magasin réel                                                         |
+| 2026-11-27 | Quantités de recette pour la recette entière, analyse par portion                    | Saisie naturelle ; la comparaison au programme se fait par repas                          |
+| 2026-11-27 | Correctifs de seeds via `updateIfUnmodified`                                         | Améliorer les données de départ sans jamais écraser une modification utilisateur          |
+| 2026-11-27 | Éditeur de recette en page dédiée, lignes d'ingrédients en feuille                   | Formulaire long : page plein écran ; ligne : saisie courte et ciblée                      |
+| 2026-11-27 | Image de recette reportée                                                            | Nécessite un stockage de fichiers (Blob) et une migration ; non prioritaire               |
 | 2026-11-27 | Formulaires montés à l'ouverture de la feuille (clé par élément)                     | État du formulaire toujours réinitialisé, sans effet de synchronisation                   |

@@ -221,6 +221,32 @@ Les deux vues exploitent les **mêmes données** (repas planifiés) : un seul sy
   - unité et pesée (cru/cuit) doivent correspondre ; un rattachement incohérent est signalé.
 - Unité ajoutée : **cuillère à café** (épices).
 
+#### Recettes — règles retenues (phase 5)
+
+- **Bibliothèque de départ** : carnet de recettes du Product Owner (6 recettes, 2 portions :
+  dîner puis déjeuner du lendemain ; `docs/reference/carnet-de-recettes.md`).
+- **Quantités** saisies pour la recette entière ; affichage possible pour 1 portion.
+  « Selon les goûts » = ligne sans quantité. Unités : g, ml, unité, portion, c. à soupe,
+  c. à café, pincée.
+- **Rôle** de chaque ingrédient : _principal_ (ajustable au programme : viande, poisson,
+  féculents, légumes, matières grasses, fromage) ou _secondaire_ (quantité fixe : aromates,
+  épices, sauces, agrumes).
+- **Conformité au programme** (par portion, comparée au premier repas « recette au choix ») :
+  - viande/poisson/œufs, féculents, laitage, fruit, matières grasses : quantités ramenées à la
+    référence du carnet par le moteur d'équivalences ;
+  - légumes : somme des légumes en grammes (ceux comptés à la pièce sont signalés) ;
+  - matières grasses : portions de la recette, complément proposé avec la source par défaut ;
+  - statuts : Conforme, À compléter, Au-dessus, Non vérifiable (avec la raison) ;
+  - tolérances proposées : ±2 % (quantité fixe), ±10 % (« environ ») — à valider.
+- **Adapter au programme** : proposition à confirmer avant enregistrement ; seuls les
+  ingrédients principaux de viande/poisson et de féculents sont mis à l'échelle ; les matières
+  grasses manquantes sont complétées ; un excès, les légumes, le laitage et le fruit sont
+  seulement signalés (« à compléter au repas »).
+- **Remplacer par un équivalent** : ingrédients partageant une table du carnet ; quantité
+  recalculée par portion (valeurs du carnet ou proportionnel à rapport constant), sinon refus.
+- **Dupliquer** crée une copie indépendante ; **supprimer** est confirmé et n'affecte pas les
+  repas déjà planifiés (instantanés).
+
 ### 4.4 Courses
 
 L'inventaire représente **ce que je possède** ; la liste de courses, **ce qu'il me manque**.

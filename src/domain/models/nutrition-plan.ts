@@ -1,4 +1,5 @@
 import type { BaseEntity, EntityId } from './common';
+import type { IngredientCategory } from './ingredient';
 import type { QuantitySpec } from './quantity';
 
 /**
@@ -11,6 +12,8 @@ export type MealSlotMode = 'fixed' | 'variable';
 export type MealComponentTarget =
   | { type: 'ingredient'; ingredientId: EntityId }
   | { type: 'equivalence'; tableId: EntityId; rowId?: EntityId }
+  /** Une catégorie d'ingrédients sans table d'équivalences (ex. légumes). */
+  | { type: 'category'; category: IngredientCategory }
   | { type: 'free'; description: string };
 
 export interface MealComponent {

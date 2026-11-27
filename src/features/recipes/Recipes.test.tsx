@@ -1,0 +1,156 @@
+import { screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { beforeEach, describe, expect, it } from 'vitest';
+import { recipePath } from '@/app/navigation';
+import { routes } from '@/app/routes';
+import { RECIPE_IDS } from '@/data/seeds';
+import type { AppStorage } from '@/services/storage';
+import { createTestStorage, renderRoutes } from '@/tests/test-utils';
+import { seedId } from '@/utils/id';
+
+let storage: AppStorage;
+beforeEach(async () => {
+  storage = await createTestStorage();
+});
+
+const renderAt = (path: string) => renderRoutes(routes, path, storage);
+const checkRow = (label: string) =>
+  within(screen.getByRole('list', { name: 'Contrôles du programme' }))
+    .getByText(label)
+    .closest('li');
+
+describe('Bibliothèque › Recettes', () => {
+  it('liste les six recettes du carnet et recherche par ingrédient', async () => {
+    renderAt('/bibliotheque/recettes');
+    const list = await screen.findByRole('list', { name: 'Recettes' });
+    expect(within(list).getAllByRole('link')).toHaveLength(6);
+
+    await userEvent.type(
+      screen.getByRole('searchbox', { name: 'Rechercher une recette' }),
+      'saumon',
+    );
+    expect(
+      within(screen.getByRole('list', { name: 'Recettes' }))
+        .getAllByRole('link')
+        .map((l) => l.textContent),
+    ).toEqual([expect.stringContaining('Saumon teriyaki')]);
+  });
+
+  it('affiche la fiche avec la conformité au programme, par portion', async () => {
+    renderAt(recipePath(RECIPE_IDS.chickenMushrooms));
+    expect(
+      await screen.findByRole('heading', {
+        level: 1,
+        name: 'Poulet à la crème et aux champignons',
+      }),
+    ).toBeInTheDocument();
+
+    expect(checkRow('Viande, poisson ou œufs')).toHaveTextContent('Conforme');
+    expect(checkRow('Viande, poisson ou œufs')).toHaveTextContent('Objectif : environ 150 g cru');
+    expect(checkRow('Viande, poisson ou œufs')).toHaveTextContent(/150 g cru$/);
+    expect(checkRow('Féculents')).toHaveTextContent('Objectif : 150 g cru');
+    expect(checkRow('Matières grasses')).toHaveTextContent(/Objectif : 3 portions.*3 portions$/);
+    expect(checkRow('Produit laitier')).toHaveTextContent('À compléter');
+
+    const steps = screen.getByRole('heading', { name: 'Préparation' }).nextElementSibling;
+    expect(steps?.querySelectorAll('li')).toHaveLength(8);
+    expect(screen.getByText(/1 yaourt nature et 1 portion de fruit/)).toBeInTheDocument();
+  });
+
+  it('affiche les quantités pour une portion', async () => {
+    renderAt(recipePath(RECIPE_IDS.chickenMushrooms));
+    const list = await screen.findByRole('list', { name: 'Ingrédients de la recette' });
+    expect(within(list).getByText('Blanc de poulet').closest('li')).toHaveTextContent('300 g cru');
+    await userEvent.click(screen.getByRole('checkbox', { name: 'Pour 1 portion' }));
+    expect(within(list).getByText('Blanc de poulet').closest('li')).toHaveTextContent('150 g cru');
+    expect(within(list).getByText('Sel').closest('li')).toHaveTextContent('Selon les goûts');
+  });
+
+  it('adapte une recette au programme et l’enregistre', async () => {
+    const recipe = await storage.recipes.getById(RECIPE_IDS.curry);
+    if (!recipe) throw new Error('recette absente');
+    // 400 g de poulet au lieu de 300 g.
+    await storage.recipes.put({
+      ...recipe,
+      ingredients: recipe.ingredients.map((line) =>
+        line.ingredientId === seedId('ingredient', 'chicken-breast')
+          ? { ...line, quantity: { amount: 400, unit: 'g', state: 'raw' } }
+          : line,
+      ),
+    });
+
+    renderAt(recipePath(RECIPE_IDS.curry));
+    await screen.findByRole('heading', { level: 1, name: /Poulet curry coco/ });
+    expect(checkRow('Viande, poisson ou œufs')).toHaveTextContent('Au-dessus');
+
+    await userEvent.click(screen.getByRole('button', { name: 'Adapter au programme' }));
+    expect(screen.getByText('Blanc de poulet : 400 g cru → 300 g cru')).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Appliquer' }));
+
+    expect(await screen.findByText('Recette adaptée au programme')).toBeInTheDocument();
+    expect(checkRow('Viande, poisson ou œufs')).toHaveTextContent('Conforme');
+    const saved = await storage.recipes.getById(RECIPE_IDS.curry);
+    expect(saved?.ingredients[0]?.quantity?.amount).toBe(300);
+  });
+
+  it('duplique une recette', async () => {
+    const router = renderAt(recipePath(RECIPE_IDS.bolognese));
+    await userEvent.click(await screen.findByRole('button', { name: 'Dupliquer la recette' }));
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Pâtes à la bolognaise (copie)' }),
+    ).toBeInTheDocument();
+    expect(router.state.location.pathname).not.toBe(recipePath(RECIPE_IDS.bolognese));
+    expect(await storage.recipes.getAll()).toHaveLength(7);
+  });
+});
+
+describe('Édition de recette', () => {
+  it('crée une recette avec un ingrédient puis ouvre sa fiche', async () => {
+    renderAt('/bibliotheque/recettes/nouvelle');
+    await userEvent.type(await screen.findByRole('textbox', { name: 'Nom' }), 'Omelette');
+    await userEvent.click(screen.getByRole('button', { name: 'Enregistrer la recette' }));
+    expect(screen.getByRole('alert')).toHaveTextContent('Ajoutez au moins un ingrédient.');
+
+    await userEvent.click(screen.getByRole('button', { name: 'Ajouter un ingrédient' }));
+    await userEvent.selectOptions(screen.getByRole('combobox', { name: 'Ingrédient' }), 'Saumon');
+    await userEvent.type(
+      screen.getByRole('textbox', { name: 'Quantité (recette entière)' }),
+      '360',
+    );
+    await userEvent.click(screen.getByRole('button', { name: 'Enregistrer' }));
+
+    await userEvent.click(screen.getByRole('button', { name: 'Enregistrer la recette' }));
+    expect(await screen.findByRole('heading', { level: 1, name: 'Omelette' })).toBeInTheDocument();
+    expect(screen.getByText('Recette créée')).toBeInTheDocument();
+  });
+
+  it('remplace un ingrédient par un équivalent avec la quantité du carnet', async () => {
+    renderAt(`${recipePath(RECIPE_IDS.chickenMushrooms)}/modifier`);
+    const list = await screen.findByRole('list', { name: 'Ingrédients de la recette' });
+    await userEvent.click(within(list).getByRole('button', { name: /Blanc de poulet/ }));
+
+    await userEvent.selectOptions(screen.getByRole('combobox', { name: 'Équivalent' }), 'Saumon');
+    expect(screen.getByText('≈ 360 g cru')).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Remplacer' }));
+    expect(screen.getByRole('combobox', { name: 'Ingrédient' })).toHaveDisplayValue('Saumon');
+    expect(screen.getByRole('textbox', { name: 'Quantité (recette entière)' })).toHaveValue('360');
+    await userEvent.click(screen.getByRole('button', { name: 'Enregistrer' }));
+
+    await userEvent.click(screen.getByRole('button', { name: 'Enregistrer la recette' }));
+    expect(await screen.findByText('Recette modifiée')).toBeInTheDocument();
+    const saved = await storage.recipes.getById(RECIPE_IDS.chickenMushrooms);
+    expect(saved?.ingredients[0]).toMatchObject({
+      ingredientId: seedId('ingredient', 'salmon'),
+      quantity: { amount: 360, unit: 'g', state: 'raw' },
+    });
+  });
+
+  it('supprime une recette après confirmation', async () => {
+    const router = renderAt(`${recipePath(RECIPE_IDS.fajitas)}/modifier`);
+    await userEvent.click(await screen.findByRole('button', { name: 'Supprimer la recette' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Confirmer la suppression' }));
+    expect(await screen.findByText('Recette supprimée')).toBeInTheDocument();
+    expect(router.state.location.pathname).toBe('/bibliotheque/recettes');
+    expect(await storage.recipes.getById(RECIPE_IDS.fajitas)).toBeUndefined();
+  });
+});

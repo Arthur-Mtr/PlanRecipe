@@ -17,7 +17,18 @@ export const ROUTES = {
   shoppingAtHome: '/courses/inventaire',
   nutritionPlan: '/programme',
   ingredientDetail: '/bibliotheque/ingredients/:ingredientId',
+  recipeNew: '/bibliotheque/recettes/nouvelle',
+  recipeDetail: '/bibliotheque/recettes/:recipeId',
+  recipeEdit: '/bibliotheque/recettes/:recipeId/modifier',
 } as const;
+
+export function recipePath(recipeId: string): string {
+  return `${ROUTES.libraryRecipes}/${encodeURIComponent(recipeId)}`;
+}
+
+export function recipeEditPath(recipeId: string): string {
+  return `${recipePath(recipeId)}/modifier`;
+}
 
 export const DEFAULT_ROUTE = ROUTES.planningToday;
 

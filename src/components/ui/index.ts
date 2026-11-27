@@ -3,7 +3,7 @@ export { Button, IconButton, type ButtonSize, type ButtonVariant } from './Butto
 export { Card } from './Card';
 export { ConfirmButton } from './ConfirmButton';
 export { EmptyState } from './EmptyState';
-export { Checkbox, Field, NumberField, SelectField, TextField } from './Field';
+export { Checkbox, Field, NumberField, SelectField, TextAreaField, TextField } from './Field';
 export { FilterChips, type FilterOption } from './FilterChips';
 export { Icon, type IconName } from './Icon';
 export { List, ListItem } from './List';

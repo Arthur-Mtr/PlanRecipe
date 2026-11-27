@@ -16,6 +16,7 @@ export const UNIT_LABELS: Record<Unit, string> = {
   portion: 'Portions',
   tbsp: 'Cuillères à soupe',
   tsp: 'Cuillères à café',
+  pinch: 'Pincées',
 };
 
 export const QUANTITY_KIND_LABELS: Record<QuantityKind, string> = {
@@ -96,6 +97,8 @@ function unitText(amount: number, unit: Unit): string {
       return plural(amount, 'cuillère à soupe', 'cuillères à soupe');
     case 'tsp':
       return plural(amount, 'cuillère à café', 'cuillères à café');
+    case 'pinch':
+      return plural(amount, 'pincée', 'pincées');
   }
 }
 

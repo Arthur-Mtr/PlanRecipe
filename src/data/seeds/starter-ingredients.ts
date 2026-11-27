@@ -98,7 +98,9 @@ export const STARTER_INGREDIENTS: readonly Ingredient[] = [
   }),
   starter('wholewheat-tortillas', 'Tortillas de blé complet', 'starches', {
     units: ['g', 'unit'],
-    notes: 'Équivalence avec les féculents à valider.',
+    equivalence: ['carbohydrate', 'wholegrain-bread'],
+    notes:
+      'Comptées gramme pour gramme comme le pain non blanc (carnet de recettes, approximatif).',
   }),
   starter('potatoes', 'Pommes de terre', 'starches', {
     state: 'cooked',
@@ -154,7 +156,10 @@ export const STARTER_INGREDIENTS: readonly Ingredient[] = [
     units: ['g', 'ml'],
     equivalence: ['fat', 'oil'],
   }),
-  starter('sesame-seeds', 'Graines de sésame', 'nuts-seeds'),
+  starter('sesame-seeds', 'Graines de sésame', 'nuts-seeds', {
+    equivalence: ['fat', 'nuts'],
+    notes: 'Comptées comme des oléagineux (carnet de recettes, approximatif).',
+  }),
   starter('coconut-milk-15', 'Lait de coco à 15 % MG', 'fats', {
     equivalence: ['fat', 'light-cream'],
   }),
@@ -165,14 +170,14 @@ export const STARTER_INGREDIENTS: readonly Ingredient[] = [
   }),
   starter('honey', 'Miel', 'spices-condiments'),
   starter('parsley', 'Persil', 'spices-condiments', {
-    units: ['unit', 'g'],
+    units: ['unit', 'g', 'tbsp'],
     notes: 'Bouquet ou pot.',
   }),
   starter('basil', 'Basilic', 'spices-condiments', { units: SPICE_UNITS }),
   starter('oregano', 'Origan', 'spices-condiments', { units: SPICE_UNITS }),
   starter('paprika', 'Paprika', 'spices-condiments', { units: SPICE_UNITS }),
   starter('cumin', 'Cumin', 'spices-condiments', { units: SPICE_UNITS }),
-  starter('chili', 'Piment', 'spices-condiments', { units: SPICE_UNITS }),
+  starter('chili', 'Piment', 'spices-condiments', { units: ['pinch', 'tsp', 'g'] }),
   starter('curry', 'Curry', 'spices-condiments', { units: SPICE_UNITS }),
   starter('turmeric', 'Curcuma', 'spices-condiments', { units: SPICE_UNITS }),
   starter('thyme', 'Thym', 'spices-condiments', { units: SPICE_UNITS }),
@@ -180,6 +185,14 @@ export const STARTER_INGREDIENTS: readonly Ingredient[] = [
   starter('salt', 'Sel', 'spices-condiments', { units: SPICE_UNITS }),
   starter('pepper', 'Poivre', 'spices-condiments', { units: SPICE_UNITS }),
 ];
+
+/** Ingrédients corrigés d'après le carnet de recettes (phase 5), à mettre à jour s'ils sont intacts. */
+export const RECIPE_NOTEBOOK_INGREDIENT_FIXES: readonly Ingredient[] = STARTER_INGREDIENTS.filter(
+  (ingredient) =>
+    ['wholewheat-tortillas', 'sesame-seeds', 'parsley', 'chili']
+      .map((key) => seedId('ingredient', key))
+      .includes(ingredient.id),
+);
 
 /**
  * Identifiants d'une liste générique provisoire, présente quelques minutes en développement

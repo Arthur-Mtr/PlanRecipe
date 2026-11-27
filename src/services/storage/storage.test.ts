@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import type { Ingredient } from '@/domain/models';
 import { seedId } from '@/utils/id';
 import { openAppStorage } from './app-storage';
-import { insertMissing, runSeeds, type Seed } from './seeding';
+import { insertMissing, runSeeds, updateIfUnmodified, type Seed } from './seeding';
 
 let dbCounter = 0;
 const freshStorage = () => openAppStorage(`test-db-${String(++dbCounter)}`);
@@ -62,5 +62,28 @@ describe('Seeds', () => {
 
     await runSeeds(storage, [{ ...ingredientSeed, version: 2 }]);
     expect((await storage.ingredients.getById(chicken.id))?.name).toBe('Poulet fermier');
+  });
+
+  it('corrige une donnée de démarrage seulement si elle n’a pas été modifiée ni supprimée', async () => {
+    const storage = await freshStorage();
+    const duck = { ...chicken, id: seedId('ingredient', 'duck'), name: 'Canard' };
+    const goose = { ...chicken, id: seedId('ingredient', 'goose'), name: 'Oie' };
+    await storage.ingredients.putMany([chicken, duck]);
+    await storage.ingredients.put({ ...duck, name: 'Canard perso', updatedAt: '2026-12-01' });
+
+    await updateIfUnmodified(
+      storage,
+      'ingredients',
+      [
+        { ...chicken, name: 'Blanc de poulet corrigé' },
+        { ...duck, name: 'Canard corrigé' },
+        { ...goose, name: 'Oie corrigée' },
+      ],
+      now,
+    );
+
+    expect((await storage.ingredients.getById(chicken.id))?.name).toBe('Blanc de poulet corrigé');
+    expect((await storage.ingredients.getById(duck.id))?.name).toBe('Canard perso');
+    expect(await storage.ingredients.getById(goose.id)).toBeUndefined();
   });
 });

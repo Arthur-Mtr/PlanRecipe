@@ -100,6 +100,44 @@ export function NumberField(props: TextFieldProps) {
   return <TextField inputMode="decimal" autoComplete="off" {...props} />;
 }
 
+interface TextAreaFieldProps {
+  label: string;
+  value: string;
+  onChange: (value: string) => void;
+  hint?: string | undefined;
+  error?: string | undefined;
+  rows?: number;
+  placeholder?: string;
+}
+
+/** Texte sur plusieurs lignes (étapes, remarques). */
+export function TextAreaField({
+  label,
+  value,
+  onChange,
+  hint,
+  error,
+  rows = 4,
+  placeholder,
+}: TextAreaFieldProps) {
+  return (
+    <Field label={label} hint={hint} error={error}>
+      {(control) => (
+        <textarea
+          className={`${styles.input} ${styles.textarea}`}
+          value={value}
+          rows={rows}
+          placeholder={placeholder}
+          onChange={(event) => {
+            onChange(event.target.value);
+          }}
+          {...control}
+        />
+      )}
+    </Field>
+  );
+}
+
 interface SelectFieldProps<V extends string> extends Omit<
   SelectHTMLAttributes<HTMLSelectElement>,
   'onChange' | 'value' | 'id'

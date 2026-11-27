@@ -39,11 +39,14 @@ describe('Navigation', () => {
   ])('affiche la vue %s', async (path, space, view) => {
     renderAt(path);
     expect(screen.getByRole('heading', { level: 1, name: space })).toBeInTheDocument();
-    if (view === 'Ingrédients') {
-      // Vue développée (phase 4) : la liste se charge depuis le stockage.
-      expect(
-        await screen.findByRole('searchbox', { name: 'Rechercher un ingrédient' }),
-      ).toBeInTheDocument();
+    const developedViews: Record<string, string> = {
+      // Vues développées : leur liste se charge depuis le stockage.
+      Ingrédients: 'Rechercher un ingrédient',
+      Recettes: 'Rechercher une recette',
+    };
+    const search = developedViews[view];
+    if (search) {
+      expect(await screen.findByRole('searchbox', { name: search })).toBeInTheDocument();
     } else {
       expect(screen.getByRole('heading', { level: 2, name: view })).toBeInTheDocument();
     }

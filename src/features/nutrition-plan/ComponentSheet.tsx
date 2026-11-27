@@ -9,15 +9,18 @@ import {
   TextField,
 } from '@/components/ui';
 import {
+  INGREDIENT_CATEGORY_LABELS,
   PREPARATION_STATE_LABELS,
   QUANTITY_KIND_LABELS,
   UNIT_LABELS,
 } from '@/domain/formatting/quantity';
 import {
+  INGREDIENT_CATEGORIES,
   PREPARATION_STATES,
   QUANTITY_KINDS,
   UNITS,
   type MealComponent,
+  type IngredientCategory,
   type MealComponentTarget,
   type PreparationState,
   type Quantity,
@@ -47,7 +50,13 @@ const TARGET_TYPE_OPTIONS: { value: TargetType; label: string }[] = [
   { value: 'free', label: 'Saisie libre' },
   { value: 'ingredient', label: 'Un ingrédient de la bibliothèque' },
   { value: 'equivalence', label: 'Une famille d’équivalences' },
+  { value: 'category', label: 'Une catégorie d’ingrédients (ex. légumes)' },
 ];
+
+const categoryOptions = INGREDIENT_CATEGORIES.map((value) => ({
+  value,
+  label: INGREDIENT_CATEGORY_LABELS[value],
+}));
 
 const unitOptions = UNITS.map((value) => ({ value, label: UNIT_LABELS[value] }));
 const kindOptions = QUANTITY_KINDS.map((value) => ({ value, label: QUANTITY_KIND_LABELS[value] }));
@@ -93,6 +102,9 @@ export function ComponentSheet({
   const [rowId, setRowId] = useState(
     initialTarget?.type === 'equivalence' ? (initialTarget.rowId ?? '') : '',
   );
+  const [category, setCategory] = useState<IngredientCategory>(
+    initialTarget?.type === 'category' ? initialTarget.category : 'vegetables',
+  );
 
   const ingredientOptions = sortByName(references.ingredients).map((i) => ({
     value: i.id,
@@ -113,6 +125,7 @@ export function ComponentSheet({
 
   const buildTarget = (description: string): MealComponentTarget => {
     if (targetType === 'ingredient') return { type: 'ingredient', ingredientId };
+    if (targetType === 'category') return { type: 'category', category };
     if (targetType === 'equivalence') {
       return rowId ? { type: 'equivalence', tableId, rowId } : { type: 'equivalence', tableId };
     }
@@ -174,9 +187,19 @@ export function ComponentSheet({
               ? 'Aliment décrit librement (ex. eau, légumes au choix).'
               : targetType === 'ingredient'
                 ? 'Un ingrédient précis de la bibliothèque (utile pour les repas fixes).'
-                : 'Une famille du carnet : l’aliment est choisi parmi ses équivalents.'
+                : targetType === 'category'
+                  ? 'Tout ingrédient de cette catégorie compte (ex. légumes des recettes).'
+                  : 'Une famille du carnet : l’aliment est choisi parmi ses équivalents.'
           }
         />
+        {targetType === 'category' && (
+          <SelectField
+            label="Catégorie"
+            value={category}
+            onChange={setCategory}
+            options={categoryOptions}
+          />
+        )}
         {targetType === 'ingredient' && (
           <SelectField
             label="Ingrédient"

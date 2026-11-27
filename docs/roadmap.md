@@ -10,7 +10,7 @@ Légende : ✅ terminé et vérifié · 🚧 en cours · ⏳ à faire · ❓ en 
 | 2     | Structure de navigation et système de design | ✅ (2026-11-27) |
 | 3     | Programme alimentaire                        | ✅ (2026-11-27) |
 | 4     | Bibliothèque d'ingrédients et équivalences   | ✅ (2026-11-27) |
-| 5     | Bibliothèque de recettes                     | ⏳              |
+| 5     | Bibliothèque de recettes                     | ✅ (2026-11-27) |
 | 6     | Planning hebdomadaire                        | ⏳              |
 | 7     | Inventaire                                   | ⏳              |
 | 8     | Liste de courses                             | ⏳              |
