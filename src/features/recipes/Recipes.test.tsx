@@ -182,6 +182,8 @@ describe('Édition de recette', () => {
       target: { type: 'equivalence', tableId: 'seed:equivalence:fruit' },
       quantityPerPortion: { amount: 1, unit: 'portion' },
     });
+    // La fiche se recharge après l'enregistrement : attendre l'analyse avant de la lire.
+    await screen.findByRole('list', { name: 'Contrôles du programme' });
     expect(checkRow('Fruit')).toHaveTextContent('2 portions');
   });
 });
