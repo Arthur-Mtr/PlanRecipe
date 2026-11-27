@@ -116,6 +116,8 @@ Légende : ✅ terminé et vérifié · 🚧 en cours · ⏳ à faire · ❓ en 
   éditables dans l'éditeur
 - ✅ Conseils complets du diététicien ajoutés aux recommandations du programme
 - ✅ Les 6 recettes sont entièrement conformes (légumes passés en grammes, oignon compris)
+- ✅ Ingrédient générique « Fruits » (en portions, fruit au choix) ajouté à la bibliothèque ;
+  fruits précis à ajouter plus tard selon les habitudes du Product Owner
 - ✅ Vérifications : typecheck, lint, 241 tests, build ; contrôle visuel
 
 ## Décisions validées (Product Owner, 2026-11-27)

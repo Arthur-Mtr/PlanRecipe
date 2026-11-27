@@ -76,6 +76,17 @@ export const SEEDS: readonly Seed[] = [
     apply: (storage) => updateIfUnmodified(storage, 'recipes', NOTEBOOK_RECIPES, SEED_DATE),
   },
   {
+    // Ingrédient générique « Fruits » (fruit au choix, en portions), demandé par le Product Owner.
+    id: 'generic-fruits',
+    version: 1,
+    apply: (storage) =>
+      insertMissing(
+        storage,
+        'ingredients',
+        STARTER_INGREDIENTS.filter((i) => i.id === seedId('ingredient', 'fruits')),
+      ),
+  },
+  {
     // Légumes pesés en grammes (choix du Product Owner) : poivrons et oignons des recettes,
     // unité par défaut en grammes — éléments non modifiés uniquement.
     id: 'vegetables-in-grams',

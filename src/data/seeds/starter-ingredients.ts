@@ -126,6 +126,11 @@ export const STARTER_INGREDIENTS: readonly Ingredient[] = [
   starter('fresh-ginger', 'Gingembre frais', 'spices-condiments', { aisle: 'Légumes' }),
 
   // Fruits
+  starter('fruits', 'Fruits', 'fruits', {
+    units: ['portion'],
+    notes:
+      'Fruit au choix. 1 portion ≈ 1 pomme, orange ou poire, 2 kiwis, 2 clémentines, 75 g de banane, 250 g de fraises… (équivalences du carnet).',
+  }),
   starter('avocado', 'Avocat', 'fats', {
     equivalence: ['fat', 'avocado'],
     aisle: 'Fruits',

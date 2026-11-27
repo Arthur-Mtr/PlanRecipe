@@ -208,6 +208,8 @@ Les deux vues exploitent les **mêmes données** (repas planifiés) : un seul sy
 - **Bibliothèque de départ** : les ingrédients habituels du Product Owner (liste de courses
   type, `docs/reference/liste-de-courses-type.md`) et ceux du programme, sans doublon ni
   valeur nutritionnelle. Tout est modifiable ou supprimable.
+- **Fruits** : un ingrédient générique « Fruits » (en portions, fruit au choix) ; les desserts des
+  recettes restent « fruit au choix ». Des fruits précis pourront être ajoutés ensuite.
 - **Recherche** insensible à la casse et aux accents (« creme » trouve « Crème fraîche »),
   sur le nom et la remarque ; filtre par catégorie.
 - **Nom unique** (comparaison sans accents ni casse) ; au moins une unité ; unité par défaut
