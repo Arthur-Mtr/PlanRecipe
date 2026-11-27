@@ -1,0 +1,57 @@
+@use '@/styles/mixins' as m;
+
+.wrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.srOnly {
+  @include m.visually-hidden;
+}
+
+.icon {
+  position: absolute;
+  left: var(--space-3);
+  display: grid;
+  color: var(--color-text-muted);
+  pointer-events: none;
+}
+
+.input {
+  width: 100%;
+  min-height: var(--touch-target);
+  padding: 0 var(--touch-target) 0 calc(var(--space-3) * 2 + 20px);
+  // 16 px minimum : évite le zoom automatique d'iOS au focus.
+  font-size: var(--font-size-md);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  appearance: none;
+
+  &::-webkit-search-cancel-button {
+    display: none;
+  }
+
+  &::placeholder {
+    color: var(--color-text-muted);
+  }
+
+  &:focus-visible {
+    border-color: var(--color-primary);
+  }
+}
+
+.clear {
+  position: absolute;
+  right: 0;
+  display: grid;
+  place-items: center;
+  width: var(--touch-target);
+  height: var(--touch-target);
+  color: var(--color-text-muted);
+  cursor: pointer;
+  background: none;
+  border: 0;
+  border-radius: var(--radius-full);
+}

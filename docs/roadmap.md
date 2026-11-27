@@ -4,20 +4,20 @@ Légende : ✅ terminé et vérifié · 🚧 en cours · ⏳ à faire · ❓ en 
 
 ## Avancement des phases
 
-| Phase | Contenu                                      | Statut                                                 |
-| ----- | -------------------------------------------- | ------------------------------------------------------ |
-| 1     | Initialisation du projet et architecture     | ✅ (2026-11-27)                                        |
-| 2     | Structure de navigation et système de design | 🚧 navigation validée ; composants et stockage à faire |
-| 3     | Programme alimentaire                        | ⏳                                                     |
-| 4     | Bibliothèque d'ingrédients et équivalences   | ⏳                                                     |
-| 5     | Bibliothèque de recettes                     | ⏳                                                     |
-| 6     | Planning hebdomadaire                        | ⏳                                                     |
-| 7     | Inventaire                                   | ⏳                                                     |
-| 8     | Liste de courses                             | ⏳                                                     |
-| 9     | Vue Aujourd'hui complète (ex-dashboard)      | ⏳                                                     |
-| 10    | PWA et hors connexion                        | ⏳                                                     |
-| 11    | Tests ordinateur et smartphone               | ⏳                                                     |
-| 12    | Corrections issues de l'usage réel           | ⏳                                                     |
+| Phase | Contenu                                      | Statut          |
+| ----- | -------------------------------------------- | --------------- |
+| 1     | Initialisation du projet et architecture     | ✅ (2026-11-27) |
+| 2     | Structure de navigation et système de design | ✅ (2026-11-27) |
+| 3     | Programme alimentaire                        | ⏳              |
+| 4     | Bibliothèque d'ingrédients et équivalences   | ⏳              |
+| 5     | Bibliothèque de recettes                     | ⏳              |
+| 6     | Planning hebdomadaire                        | ⏳              |
+| 7     | Inventaire                                   | ⏳              |
+| 8     | Liste de courses                             | ⏳              |
+| 9     | Vue Aujourd'hui complète (ex-dashboard)      | ⏳              |
+| 10    | PWA et hors connexion                        | ⏳              |
+| 11    | Tests ordinateur et smartphone               | ⏳              |
+| 12    | Corrections issues de l'usage réel           | ⏳              |
 
 ## Phase 1 — détail
 
@@ -43,13 +43,20 @@ Légende : ✅ terminé et vérifié · 🚧 en cours · ⏳ à faire · ❓ en 
   desktop, retour arrière du navigateur, absence de chevauchement et de défilement horizontal
 - ✅ Structure de navigation validée visuellement par le Product Owner (2026-11-27)
 
-## Phase 2 — reste à faire
+## Phase 2 — détail (2026-11-27)
 
-- ⏳ Composants mutualisés : Button, Card, barre de recherche, filtres, listes, champs de
-  formulaire, modale/feuille, messages d'erreur, toasts
-- ⏳ États de chargement et d'erreur génériques
-- ⏳ Contexte React fournissant `AppStorage` (ouverture de la base + seeds au démarrage)
-- ⏳ Direction artistique (en attente de validation)
+- ✅ Composants mutualisés : `Button`, `IconButton`, `Card`, `List`/`ListItem`, `SearchBar`,
+  `FilterChips`, `TextField`, `NumberField` (virgule acceptée, unité affichée), `SelectField`,
+  `Checkbox`, `Sheet` (feuille modale), toasts (`ToastProvider` / `useToast`)
+- ✅ États génériques : `LoadingState`, `ErrorState` (avec « Réessayer »), `EmptyState` (avec action)
+- ✅ Stockage ouvert au démarrage (`StorageProvider` / `useStorage`) + seeds, écran d'erreur si
+  IndexedDB est indisponible ; hook `useAsync` pour les chargements
+- ✅ Utilitaires `parseDecimal` / `formatDecimal` (format français)
+- ✅ Jetons complétés (animations, superpositions) ; défilement bloqué sous une feuille ouverte
+- ✅ Catalogue des composants sur `/design` (développement uniquement, exclu du build)
+- ✅ Vérifications : typecheck, lint, 67 tests, build ; contrôle visuel mobile/desktop de chaque
+  composant, feuille (Échap, fond, boutons), toasts, création de la base IndexedDB réelle
+- ⏳ Direction artistique définitive (en attente — palette verte provisoire conservée)
 
 ## Décisions en attente de validation (Product Owner)
 

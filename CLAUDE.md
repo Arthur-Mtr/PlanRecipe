@@ -65,7 +65,10 @@ Regroupement par besoin utilisateur ; **les modules métier restent séparés da
 ```text
 src/
   app/            routes.tsx, navigation.ts (ROUTES, onglets, redirections)
-  components/     composants partagés (ui/ = design system : Icon, PageHeader, EmptyState, SegmentedNav)
+  app/storage/    StorageProvider + useStorage (ouverture de la base et seeds au démarrage)
+  components/ui/  design system (Button, Card, List, SearchBar, FilterChips, champs, Sheet,
+                  toasts, états…) — catalogue visible sur /design en développement
+  hooks/          hooks partagés (useAsync)
   layouts/        AppLayout, AppHeader, MainNav (bar/inline), SpaceLayout — composition, sans métier
   features/<module>/   vues d'un module métier : meal-planner, recipes, ingredients,
                        shopping-list, inventory, nutrition-plan
@@ -74,7 +77,7 @@ src/
   services/storage/    couche d'accès aux données (Repository, IndexedDB, migrations, seeds)
   data/seeds/          données de démarrage (programme PDM6, ingrédients…) — à venir
   styles/              _tokens.scss (jetons), _mixins.scss, global.scss
-  utils/               utilitaires génériques (id…)
+  utils/               utilitaires génériques (id, parseDecimal/formatDecimal…)
   tests/setup.ts       configuration Vitest
 ```
 
@@ -96,6 +99,13 @@ Alias d'import : `@/` → `src/`.
 - **Styles** : CSS Modules (`*.module.scss`) + variables CSS (`var(--color-primary)`,
   `var(--space-4)`…) générées depuis `_tokens.scss`. Mobile-first via `@include m.from('md')`.
   Zones tactiles ≥ 44 px ; respecter les `safe-area-inset` et la hauteur de la barre inférieure.
+- **Composants** : réutiliser `@/components/ui` avant d'en créer un ; tout nouveau composant
+  partagé est ajouté au catalogue `/design`. Données : `useStorage()` + `useAsync(load)` avec
+  `load` mémorisé ; feedback utilisateur via `useToast()` ; nombres saisis via `NumberField` +
+  `parseDecimal` (virgule française).
+- **Serveur de test de Claude** : port 5174 (`.claude/launch.json`) ; le port 5173 est réservé
+  à l'utilisateur. Si un serveur tourne déjà, l'ouvrir dans le navigateur plutôt qu'en lancer un autre.
+- **Commits** : un commit local à la fin de chaque phase vérifiée ; jamais de push sans accord.
 - **Langue** : interface et documentation en français ; code (identifiants) en anglais.
 - **Tests** : fichiers `*.test.ts(x)` à côté du code testé.
 - **Dépendances** : n'en ajouter qu'avec justification (noter la décision dans la spec technique).

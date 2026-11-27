@@ -75,6 +75,8 @@ export const routes: RouteObject[] = [
         ],
       },
       { path: ROUTES.nutritionPlan, element: <NutritionPlanPage /> },
+      // Catalogue des composants : développement uniquement (exclu du build de production).
+      ...(import.meta.env.DEV ? [{ path: '/design', lazy: () => import('./design-route') }] : []),
       ...Object.entries(LEGACY_REDIRECTS).map(([path, to]) => ({ path, element: redirectTo(to) })),
       { path: '*', element: <NotFoundPage /> },
     ],

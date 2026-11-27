@@ -94,4 +94,14 @@ $touch-target: 44px;
 $bottom-nav-height: 64px;
 $header-height: 56px;
 $content-max-width: 960px;
+
+// Mouvements : courts et discrets (désactivés si l'utilisateur préfère moins d'animations)
 $transition-fast: 150ms ease;
+$transition-normal: 250ms cubic-bezier(0.2, 0.8, 0.2, 1);
+
+// Superpositions
+$z-indexes: (
+  'nav': 10,
+  'sheet': 50,
+  'toast': 60,
+);

@@ -27,6 +27,10 @@
   --header-height: #{t.$header-height};
   --content-max-width: #{t.$content-max-width};
   --transition-fast: #{t.$transition-fast};
+  --transition-normal: #{t.$transition-normal};
+  @each $name, $value in t.$z-indexes {
+    --z-#{$name}: #{$value};
+  }
 
   color-scheme: light dark;
 }
@@ -78,6 +82,11 @@ select,
 textarea {
   font: inherit;
   color: inherit;
+}
+
+// Bloque le défilement de la page derrière une feuille modale ouverte.
+html:has(dialog[open]) {
+  overflow: hidden;
 }
 
 :focus-visible {

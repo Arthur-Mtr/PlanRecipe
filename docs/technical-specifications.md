@@ -97,6 +97,12 @@ agrégation planning → courses (phase 8).
 - **Migration future vers Supabase** : nouvelle implémentation de `Repository<T>` ; aucune
   modification des composants ni du domaine.
 - **Export/import** (à planifier) : sérialisation JSON de tous les stores + `DB_VERSION`.
+- **Ouverture dans React** (`src/app/storage`) : `StorageProvider` ouvre la base et applique
+  `SEEDS` (`src/data/seeds`) au démarrage via `openDefaultStorage`, affiche un état de chargement
+  puis une erreur explicite (avec « Réessayer ») si IndexedDB est indisponible. Les composants
+  obtiennent les repositories avec `useStorage()`. La fonction d'ouverture est injectable (tests).
+- **Chargements asynchrones** : `useAsync(load)` (`src/hooks`) expose `loading` / `success` /
+  `error` + `reload`. `load` doit être stable (`useCallback`) ; un résultat obsolète est ignoré.
 
 ## 6. Interface
 
@@ -119,8 +125,23 @@ agrégation planning → courses (phase 8).
   point de rupture `md` = 768 px (barre inférieure → navigation dans le header).
   Zones tactiles ≥ 44 px, `safe-area-inset` haut (header) et bas (barre) ; le contenu
   principal réserve la hauteur de la barre inférieure pour éviter tout chevauchement.
-- **Composants mutualisés à créer (phase 2)** : barre de recherche, filtres, cartes, listes,
-  boutons d'action, messages d'erreur — créés au premier usage réel pour éviter le code mort.
+- **Composants mutualisés** (`src/components/ui`, exportés par `index.ts`) :
+
+  | Composant                                                      | Usage                                                                                                                            |
+  | -------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+  | `Button`, `IconButton`                                         | Actions ; variantes `primary`/`secondary`/`ghost`/`danger`, tailles `md`/`sm` ; `IconButton` exige un `label`                    |
+  | `Card`                                                         | Conteneur de bloc                                                                                                                |
+  | `List`, `ListItem`                                             | Listes groupées ; ligne simple, lien (`to`) ou action (`onClick`) ; zones `leading`/`trailing`                                   |
+  | `SearchBar`                                                    | Recherche contrôlée avec effacement                                                                                              |
+  | `FilterChips`                                                  | Filtre à sélection unique (pastilles, `aria-pressed`)                                                                            |
+  | `Field`, `TextField`, `NumberField`, `SelectField`, `Checkbox` | Formulaires accessibles (libellé, aide, erreur liés au champ) ; `NumberField` renvoie une chaîne à convertir avec `parseDecimal` |
+  | `Sheet`                                                        | Feuille modale sur `<dialog>` natif : bas d'écran sur mobile, centrée ≥ md ; contenu monté seulement à l'ouverture               |
+  | `ToastProvider`, `useToast`                                    | Messages courts (`success`/`error`/`info`), région `aria-live` au-dessus de la barre inférieure                                  |
+  | `LoadingState`, `ErrorState`, `EmptyState`                     | États génériques (`role="status"` / `role="alert"`)                                                                              |
+  | `SegmentedNav`, `PageHeader`, `Icon`                           | Navigation interne, en-tête de page, icônes SVG                                                                                  |
+
+- **Catalogue** : `/design` présente tous les composants. Route déclarée uniquement si
+  `import.meta.env.DEV` et chargée à la demande (`lazy`) : absente du build de production.
 - **Accessibilité** : lien d'évitement, `aria-label` sur les navigations, icônes décoratives
   masquées, focus visible, respect de `prefers-reduced-motion`.
 - **Icônes** : SVG en ligne (`components/ui/Icon.tsx`) pour éviter une dépendance.
@@ -135,15 +156,19 @@ agrégation planning → courses (phase 8).
 
 ## 8. Journal des décisions techniques
 
-| Date       | Décision                                               | Raison                                                                               |
-| ---------- | ------------------------------------------------------ | ------------------------------------------------------------------------------------ |
-| 2026-11-27 | Projet créé manuellement (pas de `create-vite`)        | Contrôle de la configuration, répertoire initial vide                                |
-| 2026-11-27 | `idb` pour IndexedDB                                   | API à promesses typée, très légère ; l'API brute est verbeuse et sujette aux erreurs |
-| 2026-11-27 | `sass-embedded` plutôt que `sass`                      | Compilateur Dart natif, plus rapide, recommandé par Vite                             |
-| 2026-11-27 | CSS Modules + variables CSS                            | Styles isolés par composant ; thème modifiable à l'exécution                         |
-| 2026-11-27 | `createBrowserRouter`                                  | Mode recommandé ; compatible PWA et Capacitor (à revalider en phase Capacitor)       |
-| 2026-11-27 | Pas de gestionnaire d'état global                      | Pas de besoin identifié à ce stade                                                   |
-| 2026-11-27 | Pages rangées par module (`features/`)                 | Modules autonomes, pas de dossier `pages/`                                           |
-| 2026-11-27 | Révision UX : 3 espaces + espace personnel             | Regroupement par besoin utilisateur ; modules métier inchangés dans le code          |
-| 2026-11-27 | Vues internes = routes imbriquées                      | URL directes, retour arrière, état actif fiable sans état local                      |
-| 2026-11-27 | Navigation dans le header dès 768 px (plus de sidebar) | Trois entrées seulement : une sidebar serait surdimensionnée                         |
+| Date       | Décision                                                  | Raison                                                                                    |
+| ---------- | --------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| 2026-11-27 | Projet créé manuellement (pas de `create-vite`)           | Contrôle de la configuration, répertoire initial vide                                     |
+| 2026-11-27 | `idb` pour IndexedDB                                      | API à promesses typée, très légère ; l'API brute est verbeuse et sujette aux erreurs      |
+| 2026-11-27 | `sass-embedded` plutôt que `sass`                         | Compilateur Dart natif, plus rapide, recommandé par Vite                                  |
+| 2026-11-27 | CSS Modules + variables CSS                               | Styles isolés par composant ; thème modifiable à l'exécution                              |
+| 2026-11-27 | `createBrowserRouter`                                     | Mode recommandé ; compatible PWA et Capacitor (à revalider en phase Capacitor)            |
+| 2026-11-27 | Pas de gestionnaire d'état global                         | Pas de besoin identifié à ce stade                                                        |
+| 2026-11-27 | Pages rangées par module (`features/`)                    | Modules autonomes, pas de dossier `pages/`                                                |
+| 2026-11-27 | Révision UX : 3 espaces + espace personnel                | Regroupement par besoin utilisateur ; modules métier inchangés dans le code               |
+| 2026-11-27 | Vues internes = routes imbriquées                         | URL directes, retour arrière, état actif fiable sans état local                           |
+| 2026-11-27 | Navigation dans le header dès 768 px (plus de sidebar)    | Trois entrées seulement : une sidebar serait surdimensionnée                              |
+| 2026-11-27 | Feuille modale sur `<dialog>` natif                       | Focus piégé, Échap et fond gérés par le navigateur, sans dépendance                       |
+| 2026-11-27 | Saisie numérique en texte + `parseDecimal`                | `type="number"` refuse la virgule selon les navigateurs ; clavier décimal via `inputMode` |
+| 2026-11-27 | Contexte React pour le stockage, sans gestionnaire d'état | Besoin limité à l'accès aux repositories ; `useAsync` couvre les chargements              |
+| 2026-11-27 | Catalogue `/design` en développement uniquement           | Validation visuelle des composants sans alourdir l'application                            |
