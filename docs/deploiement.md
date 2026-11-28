@@ -27,6 +27,10 @@ navigateur de chaque appareil** (IndexedDB) et ne sont jamais envoyées à Verce
 4. Déployer. Sans `ACCESS_PASSWORD`, le site répond « Protection d'accès non configurée »
    (fermé par défaut).
 
+> Correctif : `vercel.json` était un JSON invalide (`\.` non échappé dans une regex de
+> `headers` → « Invalid vercel.json file provided »). Les points s'écrivent `\\.`.
+> Vérifier avec `node -e "require('./vercel.json')"` avant de pousser.
+
 ## 3. Protection d'accès
 
 - `middleware.ts` (Vercel Routing Middleware) → `deploy/access-gate.ts`. Toute requête sans
@@ -88,6 +92,11 @@ l'historique git (aucun PDF ni document personnel n'y a jamais été ajouté).
   passe, et par quiconque a accès au dépôt privé. **Décision du Product Owner** : le
   conserver tel quel (recommandé avec la protection d'accès) ou le neutraliser avant
   publication.
+
+- ✅ **Décision du Product Owner (2026-11-28)** : conserver le programme PDM6 anonymisé et les
+  recettes de référence pour un usage personnel ; exclure les documents originaux (PDF du
+  carnet, jamais versionnés) et tout contenu dont les droits de diffusion ne sont pas établis.
+  Les photos des recettes (fournies par le PO, provenance non documentée) restent à confirmer.
 
 - ℹ️ L'auteur des commits (nom et e-mail git) figure dans l'historique du dépôt privé, pas dans
   l'application publiée.

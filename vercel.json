@@ -17,7 +17,7 @@
       ]
     },
     {
-      "source": "/(sw\.js|workbox-.*\.js|manifest\.webmanifest|index\.html)",
+      "source": "/(sw\\.js|workbox-.*\\.js|manifest\\.webmanifest|index\\.html)",
       "headers": [{ "key": "Cache-Control", "value": "no-cache" }]
     },
     {
