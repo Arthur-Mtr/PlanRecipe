@@ -183,7 +183,7 @@ Détail dans `docs/functional-specifications.md` § 2 et § 3.2.
 
 ## Révision — Recettes et courses (2026-11-28, demande du Product Owner)
 
-- ✅ « Bibliothèque » devient **Recettes** () ; onglet et fiches **Ingrédients supprimés**
+- ✅ « Bibliothèque » devient **Recettes** (`/recettes`) ; onglet et fiches **Ingrédients supprimés**
   (anciennes URL redirigées).
 - ✅ L'utilisateur choisit ses recettes dans Recettes (« Ajouter aux courses ») ; les **courses sont
   calculées depuis cette sélection** (portions réglables), plus depuis le planning ni la période.
