@@ -25,15 +25,13 @@ describe('Navigation', () => {
   it('propose exactement trois onglets principaux, sans menu « Plus »', () => {
     renderAt('/');
     const links = within(mobileNav()).getAllByRole('link');
-    expect(links.map((l) => l.textContent)).toEqual(['Planning', 'Bibliothèque', 'Courses']);
+    expect(links.map((l) => l.textContent)).toEqual(['Planning', 'Recettes', 'Courses']);
     expect(screen.queryByText('Plus')).not.toBeInTheDocument();
   });
 
   it.each([
     ['/planning/aujourdhui', 'Planning', "Aujourd'hui"],
     ['/planning/semaine', 'Planning', 'Semaine'],
-    ['/bibliotheque/recettes', 'Bibliothèque', 'Recettes'],
-    ['/bibliotheque/ingredients', 'Bibliothèque', 'Ingrédients'],
     ['/courses/achats', 'Courses', 'À acheter'],
     ['/courses/inventaire', 'Courses', 'À la maison'],
   ])('affiche la vue %s', async (path, space, view) => {
@@ -41,8 +39,6 @@ describe('Navigation', () => {
     expect(screen.getByRole('heading', { level: 1, name: space })).toBeInTheDocument();
     // Vues développées : un élément caractéristique, chargé depuis le stockage.
     const developedViews: Record<string, () => Promise<HTMLElement>> = {
-      Ingrédients: () => screen.findByRole('searchbox', { name: 'Rechercher un ingrédient' }),
-      Recettes: () => screen.findByRole('searchbox', { name: 'Rechercher une recette' }),
       Semaine: () => screen.findByRole('button', { name: 'Semaine précédente' }),
       'À acheter': () => screen.findByRole('button', { name: 'Ajouter un produit' }),
     };
@@ -60,17 +56,31 @@ describe('Navigation', () => {
     expect(screen.getByRole('link', { name: view })).toHaveAttribute('aria-current', 'page');
   });
 
+  it('affiche la vue Recettes, sans onglet Ingrédients', async () => {
+    renderAt('/recettes');
+    expect(screen.getByRole('heading', { level: 1, name: 'Recettes' })).toBeInTheDocument();
+    expect(
+      await screen.findByRole('searchbox', { name: 'Rechercher une recette' }),
+    ).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'Ingrédients' })).not.toBeInTheDocument();
+    expect(within(mobileNav()).getByRole('link', { name: 'Recettes' })).toHaveAttribute(
+      'aria-current',
+      'page',
+    );
+  });
+
   it.each([
     ['/planning', '/planning/aujourdhui'],
-    ['/bibliotheque', '/bibliotheque/recettes'],
+    ['/bibliotheque', '/recettes'],
+    ['/bibliotheque/recettes', '/recettes'],
     ['/courses', '/courses/achats'],
   ])('redirige %s vers sa vue par défaut', (path, expected) => {
     expect(renderAt(path).state.location.pathname).toBe(expected);
   });
 
   it.each([
-    ['/recettes', '/bibliotheque/recettes'],
-    ['/ingredients', '/bibliotheque/ingredients'],
+    ['/ingredients', '/recettes'],
+    ['/bibliotheque/ingredients', '/recettes'],
     ['/inventaire', '/courses/inventaire'],
     ['/plus', '/planning/aujourdhui'],
   ])("redirige l'ancienne URL %s", (path, expected) => {

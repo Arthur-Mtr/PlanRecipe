@@ -1,7 +1,7 @@
 import { areCompatible, quantityToBuy, sumQuantities } from '../calculations/quantity';
 import { formatQuantity, SHOPPING_CATEGORIES } from '../formatting/quantity';
 import { shoppingCategoryOf } from '../ingredients/library';
-import type { PeriodMeal } from '../meal-planner/meals';
+import type { PlannedMealItem } from '../models';
 import type {
   EntityId,
   Ingredient,
@@ -14,7 +14,7 @@ import type {
 import { formatDecimal } from '@/utils/number';
 
 /**
- * Liste de courses = besoins **recalculés** depuis les repas de la période
+ * Liste de courses = besoins **recalculés** depuis les recettes choisies
  * + état conservé (cases cochées, quantités modifiées, produits ajoutés à la main).
  */
 
@@ -37,7 +37,7 @@ export const needKey = (ingredientId: EntityId, quantity?: Quantity) =>
  * pesée). Des quantités incompatibles restent sur des lignes séparées : aucune conversion
  * implicite. Un ingrédient seulement « selon les goûts » donne une ligne sans quantité.
  */
-export function aggregateNeeds(meals: readonly PeriodMeal[]): Need[] {
+export function aggregateNeeds(meals: readonly { items: readonly PlannedMealItem[] }[]): Need[] {
   const quantities = new Map<EntityId, Quantity[]>();
   const mealCount = new Map<EntityId, number>();
   const toTaste = new Set<EntityId>();

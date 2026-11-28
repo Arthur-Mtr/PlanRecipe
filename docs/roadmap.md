@@ -181,6 +181,15 @@ Détail dans `docs/functional-specifications.md` § 2 et § 3.2.
   Product Owner (`docs/deploiement.md`), puis test sur iPhone/Android réels
 - ⏳ Middleware Vercel à vérifier sur le premier déploiement (non exécutable en local)
 
+## Révision — Recettes et courses (2026-11-28, demande du Product Owner)
+
+- ✅ « Bibliothèque » devient **Recettes** () ; onglet et fiches **Ingrédients supprimés**
+  (anciennes URL redirigées).
+- ✅ L'utilisateur choisit ses recettes dans Recettes (« Ajouter aux courses ») ; les **courses sont
+  calculées depuis cette sélection** (portions réglables), plus depuis le planning ni la période.
+- ⚠️ Conséquence : plus d'écran pour créer un ingrédient ; seuls les ingrédients de base sont
+  disponibles dans les lignes de recette. À revoir si besoin.
+
 ## Décisions en attente
 
 1. ❓ **Direction artistique** : palette verte provisoire, thème sombre automatique.

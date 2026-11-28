@@ -1,17 +1,10 @@
 import { useId, useState, type SyntheticEvent } from 'react';
 import { Button, ConfirmButton, NumberField, SelectField, Sheet, TextField } from '@/components/ui';
 import { SHOPPING_CATEGORIES, UNIT_LABELS } from '@/domain/formatting/quantity';
-import {
-  addDays,
-  defaultShoppingPeriod,
-  isValidIsoDate,
-  startOfWeek,
-} from '@/domain/meal-planner/dates';
 import { UNITS, type ManualShoppingItem, type Quantity, type Unit } from '@/domain/models';
 import { formatShoppingQuantity, type ShoppingLine } from '@/domain/shopping/shopping-list';
 import { createId } from '@/utils/id';
 import { formatDecimal, parseDecimal } from '@/utils/number';
-import type { Period } from './useShoppingList';
 import styles from './Shopping.module.scss';
 
 const unitOptions = UNITS.map((value) => ({
@@ -166,80 +159,6 @@ export function ManualItemSheet({
           />
         </div>
       )}
-    </Sheet>
-  );
-}
-
-/** Choix de la période des courses (raccourcis + dates libres, 31 jours au plus). */
-export function PeriodSheet({
-  period,
-  today,
-  onSave,
-  onClose,
-}: {
-  period: Period;
-  today: string;
-  onSave: (period: Period) => void;
-  onClose: () => void;
-}) {
-  const formId = useId();
-  const [start, setStart] = useState(period.start);
-  const [end, setEnd] = useState(period.end);
-  const [submitted, setSubmitted] = useState(false);
-
-  const error =
-    !isValidIsoDate(start) || !isValidIsoDate(end)
-      ? 'Dates invalides.'
-      : end < start
-        ? 'La fin doit suivre le début.'
-        : addDays(start, 30) < end
-          ? 'Choisissez 31 jours au plus.'
-          : undefined;
-
-  const presets: { label: string; period: Period }[] = [
-    { label: 'Dimanche → samedi', period: defaultShoppingPeriod(today) },
-    {
-      label: 'Lundi → dimanche',
-      period: { start: startOfWeek(today), end: addDays(startOfWeek(today), 6) },
-    },
-    { label: "7 jours dès aujourd'hui", period: { start: today, end: addDays(today, 6) } },
-  ];
-
-  const handleSubmit = (event: SyntheticEvent) => {
-    event.preventDefault();
-    setSubmitted(true);
-    if (!error) onSave({ start, end });
-  };
-
-  return (
-    <Sheet open onClose={onClose} title="Période des courses" footer={footer(formId, onClose)}>
-      <div className={styles.presets}>
-        {presets.map((preset) => (
-          <Button
-            key={preset.label}
-            variant="secondary"
-            size="sm"
-            onClick={() => {
-              setStart(preset.period.start);
-              setEnd(preset.period.end);
-            }}
-          >
-            {preset.label}
-          </Button>
-        ))}
-      </div>
-      <form id={formId} className={styles.form} onSubmit={handleSubmit} noValidate>
-        <div className={styles.fieldRow}>
-          <TextField label="Du" type="date" value={start} onChange={setStart} />
-          <TextField
-            label="Au"
-            type="date"
-            value={end}
-            onChange={setEnd}
-            error={submitted ? error : undefined}
-          />
-        </div>
-      </form>
     </Sheet>
   );
 }

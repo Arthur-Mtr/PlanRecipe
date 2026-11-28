@@ -221,7 +221,7 @@ function RecipePicker({
       }
     >
       {sorted.length === 0 ? (
-        <p>Aucune recette : créez-en une dans la Bibliothèque.</p>
+        <p>Aucune recette : créez-en une dans Recettes.</p>
       ) : (
         <ul className={styles.pickerList} aria-label="Recettes">
           {sorted.map((recipe) => {

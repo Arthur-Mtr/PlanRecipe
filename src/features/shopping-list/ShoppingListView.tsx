@@ -11,7 +11,6 @@ import {
   IconButton,
   LoadingState,
 } from '@/components/ui';
-import { formatPeriod, toIsoDate } from '@/domain/meal-planner/dates';
 import type { ManualShoppingItem } from '@/domain/models';
 import {
   formatShoppingQuantity,
@@ -19,25 +18,21 @@ import {
   shoppingProgress,
   type ShoppingLine,
 } from '@/domain/shopping/shopping-list';
-import { GeneratedItemSheet, ManualItemSheet, PeriodSheet } from './ShoppingSheets';
+import { GeneratedItemSheet, ManualItemSheet } from './ShoppingSheets';
 import { useShoppingList } from './useShoppingList';
 import styles from './Shopping.module.scss';
 
 type Editing =
-  | { kind: 'generated'; line: ShoppingLine }
-  | { kind: 'manual'; item?: ManualShoppingItem }
-  | { kind: 'period' }
-  | null;
+  { kind: 'generated'; line: ShoppingLine } | { kind: 'manual'; item?: ManualShoppingItem } | null;
 
 /**
- * Courses › À acheter : liste calculée depuis le planning et le programme, pensée pour le
+ * Courses › À acheter : liste calculée depuis les recettes choisies dans l'espace Recettes, pensée pour le
  * magasin (grandes lignes à cocher d'un geste, progression, produits pris masquables).
  */
 export function ShoppingListView() {
   const shopping = useShoppingList();
   const [hideChecked, setHideChecked] = useState(false);
   const [editing, setEditing] = useState<Editing>(null);
-  const today = toIsoDate(new Date());
   const close = () => {
     setEditing(null);
   };
@@ -47,62 +42,81 @@ export function ShoppingListView() {
     return <ErrorState message="La liste n'a pas pu être calculée." onRetry={shopping.reload} />;
   }
 
-  const { period, lines, meals } = shopping;
-  const recipeMeals = meals.filter((m) => m.kind === 'recipe').length;
-  const fixedMeals = meals.length - recipeMeals;
+  const { lines, selected } = shopping;
   const progress = shoppingProgress(lines);
   const groups = groupByCategory(hideChecked ? lines.filter((l) => !l.checked) : lines);
   const percent = progress.total ? Math.round((progress.done / progress.total) * 100) : 0;
 
   return (
     <div className={styles.view}>
-      <section className={styles.summary} aria-label="Période et calcul">
+      <section className={styles.summary} aria-label="Recettes choisies">
         <div className={styles.periodRow}>
           <div>
-            <p className={styles.periodLabel}>Courses {formatPeriod(period.start, period.end)}</p>
-            <p className={styles.muted}>
-              {recipeMeals} repas avec recette · {fixedMeals} repas fixes
+            <p className={styles.periodLabel}>
+              {selected.length} recette{selected.length > 1 ? 's' : ''} choisie
+              {selected.length > 1 ? 's' : ''}
             </p>
+            <p className={styles.muted}>Les produits se mettent à jour à chaque changement.</p>
           </div>
-          <Button
-            variant="secondary"
-            size="sm"
-            onClick={() => {
-              setEditing({ kind: 'period' });
-            }}
-          >
-            Période
-          </Button>
+          <Link to={ROUTES.libraryRecipes} className={styles.link}>
+            Choisir des recettes
+          </Link>
         </div>
-        {shopping.rotationCount > 0 && (
-          <div className={styles.notice}>
-            <p>
-              {shopping.rotationCount} repas de la période peuvent être planifiés avec la rotation
-              du carnet.
-            </p>
-            <Button
-              size="sm"
-              onClick={() => {
-                void shopping.applyRotation();
-              }}
-            >
-              Compléter le planning
-            </Button>
-          </div>
+        {selected.length > 0 && (
+          <ul className={styles.chosen} aria-label="Recettes choisies">
+            {selected.map(({ recipe, portions }) => (
+              <li key={recipe.id}>
+                <span className={styles.chosenName}>{recipe.name}</span>
+                <span className={styles.stepper}>
+                  <button
+                    type="button"
+                    className={styles.stepButton}
+                    aria-label={`Une portion de moins : ${recipe.name}`}
+                    disabled={portions <= 1}
+                    onClick={() => {
+                      void shopping.setPortions(recipe.id, portions - 1);
+                    }}
+                  >
+                    −
+                  </button>
+                  <span className={styles.portions}>
+                    {portions} portion{portions > 1 ? 's' : ''}
+                  </span>
+                  <button
+                    type="button"
+                    className={styles.stepButton}
+                    aria-label={`Une portion de plus : ${recipe.name}`}
+                    onClick={() => {
+                      void shopping.setPortions(recipe.id, portions + 1);
+                    }}
+                  >
+                    +
+                  </button>
+                  <IconButton
+                    icon="close"
+                    label={`Retirer ${recipe.name}`}
+                    onClick={() => {
+                      void shopping.removeRecipe(recipe.id);
+                    }}
+                  />
+                </span>
+              </li>
+            ))}
+          </ul>
         )}
       </section>
 
       {progress.total === 0 ? (
         <EmptyState
           icon="cart"
-          title="Rien à acheter sur cette période"
+          title="Rien à acheter"
           action={
-            <Link to={ROUTES.planningWeek} className={styles.link}>
-              Ouvrir le planning
+            <Link to={ROUTES.libraryRecipes} className={styles.link}>
+              Choisir des recettes
             </Link>
           }
         >
-          <p>Planifiez des recettes ou ajoutez un produit à la main.</p>
+          <p>Choisissez des recettes ou ajoutez un produit à la main.</p>
         </EmptyState>
       ) : (
         <>
@@ -237,17 +251,6 @@ export function ShoppingListView() {
           }}
           onDelete={(id) => {
             void shopping.removeManual(id);
-            close();
-          }}
-        />
-      )}
-      {editing?.kind === 'period' && (
-        <PeriodSheet
-          period={period}
-          today={today}
-          onClose={close}
-          onSave={(next) => {
-            void shopping.changePeriod(next);
             close();
           }}
         />

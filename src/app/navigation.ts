@@ -9,17 +9,15 @@ export const ROUTES = {
   planning: '/planning',
   planningToday: '/planning/aujourdhui',
   planningWeek: '/planning/semaine',
-  library: '/bibliotheque',
-  libraryRecipes: '/bibliotheque/recettes',
-  libraryIngredients: '/bibliotheque/ingredients',
+  library: '/recettes',
+  libraryRecipes: '/recettes',
   shopping: '/courses',
   shoppingToBuy: '/courses/achats',
   shoppingAtHome: '/courses/inventaire',
   nutritionPlan: '/programme',
-  ingredientDetail: '/bibliotheque/ingredients/:ingredientId',
-  recipeNew: '/bibliotheque/recettes/nouvelle',
-  recipeDetail: '/bibliotheque/recettes/:recipeId',
-  recipeEdit: '/bibliotheque/recettes/:recipeId/modifier',
+  recipeNew: '/recettes/nouvelle',
+  recipeDetail: '/recettes/:recipeId',
+  recipeEdit: '/recettes/:recipeId/modifier',
 } as const;
 
 export function recipePath(recipeId: string): string {
@@ -31,11 +29,6 @@ export function recipeEditPath(recipeId: string): string {
 }
 
 export const DEFAULT_ROUTE = ROUTES.planningToday;
-
-/** Chemin de la fiche d'un ingrédient (identifiant encodé : les ids de seed contiennent « : »). */
-export function ingredientPath(ingredientId: string): string {
-  return `${ROUTES.libraryIngredients}/${encodeURIComponent(ingredientId)}`;
-}
 
 export interface NavItem {
   to: string;
@@ -51,18 +44,13 @@ export interface TabItem {
 /** Navigation principale : exactement trois espaces (barre inférieure mobile, header desktop). */
 export const MAIN_NAV: NavItem[] = [
   { to: ROUTES.planning, label: 'Planning', icon: 'calendar' },
-  { to: ROUTES.library, label: 'Bibliothèque', icon: 'book' },
+  { to: ROUTES.library, label: 'Recettes', icon: 'book' },
   { to: ROUTES.shopping, label: 'Courses', icon: 'cart' },
 ];
 
 export const PLANNING_TABS: TabItem[] = [
   { to: ROUTES.planningToday, label: "Aujourd'hui" },
   { to: ROUTES.planningWeek, label: 'Semaine' },
-];
-
-export const LIBRARY_TABS: TabItem[] = [
-  { to: ROUTES.libraryRecipes, label: 'Recettes' },
-  { to: ROUTES.libraryIngredients, label: 'Ingrédients' },
 ];
 
 export const SHOPPING_TABS: TabItem[] = [
@@ -72,8 +60,10 @@ export const SHOPPING_TABS: TabItem[] = [
 
 /** Anciennes URL (structure initiale de la phase 1) redirigées vers la nouvelle architecture. */
 export const LEGACY_REDIRECTS: Record<string, string> = {
-  '/recettes': ROUTES.libraryRecipes,
-  '/ingredients': ROUTES.libraryIngredients,
   '/inventaire': ROUTES.shoppingAtHome,
   '/plus': DEFAULT_ROUTE,
+  '/ingredients': ROUTES.libraryRecipes,
+  '/bibliotheque': ROUTES.libraryRecipes,
+  '/bibliotheque/recettes': ROUTES.libraryRecipes,
+  '/bibliotheque/ingredients': ROUTES.libraryRecipes,
 };

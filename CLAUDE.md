@@ -50,15 +50,15 @@ Regroupement par besoin utilisateur ; **les modules métier restent séparés da
 | Espace                                    | Vues internes (contrôle segmenté) | Routes                                                |
 | ----------------------------------------- | --------------------------------- | ----------------------------------------------------- |
 | Planning (accueil)                        | Aujourd'hui (défaut) · Semaine    | `/planning/aujourdhui`, `/planning/semaine`           |
-| Bibliothèque                              | Recettes (défaut) · Ingrédients   | `/bibliotheque/recettes`, `/bibliotheque/ingredients` |
+| Recettes                                  | (vue unique : liste des recettes)  | `/recettes`                                           |
 | Courses                                   | À acheter (défaut) · À la maison  | `/courses/achats`, `/courses/inventaire`              |
 | Espace personnel (icône profil du header) | Programme alimentaire             | `/programme`                                          |
 
+- Recettes : l'utilisateur choisit ses recettes (« Ajouter aux courses », clé `meta` `shoppingSelection`) ; le Planning ne sert qu'à placer des recettes ; **les courses sont calculées depuis la sélection** (portions réglables dans Courses), plus depuis le planning.
 - `/` → `/planning/aujourdhui`. Anciennes URL redirigées (`LEGACY_REDIRECTS`).
 - Barre inférieure mobile : **exactement 3 onglets**. ≥ 768 px : onglets dans le header.
 - Interdits : rubrique « Plus », menu hamburger, onglet supplémentaire dans la barre inférieure.
-- Équivalences : accessibles depuis la fiche ingrédient (`/bibliotheque/ingredients/:id`),
-  pas d'espace dédié. Conversions uniquement via `domain/equivalences/conversion.ts`.
+- Plus d'espace ni de fiche Ingrédients (supprimés à la demande du PO) : les ingrédients de base restent en base et se choisissent dans les lignes de recette. Conversions uniquement via `domain/equivalences/conversion.ts`.
 - Référence des ingrédients et quantités habituels : `docs/reference/liste-de-courses-type.md`.
 - Les vues Aujourd'hui et Semaine partagent les mêmes données (un seul système de repas).
 - Ajouter une vue = une route enfant dans `app/routes.tsx` + une entrée dans `navigation.ts`.
@@ -122,8 +122,8 @@ Alias d'import : `@/` → `src/`.
 - **Seeds et `updatedAt`** : toute modification par l'utilisateur doit mettre à jour
   `updatedAt` (les hooks `save` le font) ; c'est ce qui protège ses données des correctifs
   `updateIfUnmodified`. Ne jamais réécrire une entité de démarrage autrement.
-- **Courses** : la liste n'est jamais stockée ligne à ligne ; elle est recalculée depuis le
-  planning (`mealsForPeriod`) puis `aggregateNeeds` / `buildShoppingLines`. Seul l'état
+- **Courses** : la liste n'est jamais stockée ligne à ligne ; elle est recalculée depuis les recettes
+  choisies (`selectionToNeeds`) puis `aggregateNeeds` / `buildShoppingLines`. Seul l'état
   utilisateur (coches, quantités modifiées, ajouts) est enregistré, par période et par clé de ligne.
 - **Planning** : repas avec recette = instantané enregistré ; repas fixes calculés depuis le
   programme ; la rotation du carnet ne remplit que les créneaux vides.

@@ -71,39 +71,77 @@ describe('Planning › Semaine', () => {
   });
 });
 
+async function choose(name: string, portions: number) {
+  const recipe = (await storage.recipes.getAll()).find((r) => r.name === name);
+  if (!recipe) throw new Error(`Recette introuvable : ${name}`);
+  const current = (await storage.meta.get<unknown[]>('shoppingSelection')) ?? [];
+  await storage.meta.set('shoppingSelection', [...current, { recipeId: recipe.id, portions }]);
+}
+
 describe('Courses › À acheter', () => {
-  it('calcule la liste depuis les repas fixes puis depuis le planning complété', async () => {
+  it("n'affiche rien tant qu'aucune recette n'est choisie, même si le planning est rempli", async () => {
+    renderAt('/planning/semaine');
+    await userEvent.click(
+      await screen.findByRole('button', { name: 'Compléter avec la rotation du carnet (12)' }),
+    );
+    await screen.findByText('12 repas planifiés avec la rotation du carnet');
+    cleanup();
+
     renderAt('/courses/achats');
-    expect(await screen.findByText('Courses du dim. 29 nov. au sam. 5 déc.')).toBeInTheDocument();
-    expect(screen.getByText('0 repas avec recette · 21 repas fixes')).toBeInTheDocument();
-    expect(lineOf('Gainer')).toHaveTextContent('700 g');
-    expect(lineOf('Fruits')).toHaveTextContent('14 portions');
+    expect(await screen.findByText('Rien à acheter')).toBeInTheDocument();
+    expect(screen.getByText('0 recette choisie')).toBeInTheDocument();
+  });
 
-    await userEvent.click(screen.getByRole('button', { name: 'Compléter le planning' }));
-    expect(await screen.findByText('12 repas avec recette · 21 repas fixes')).toBeInTheDocument();
-    expect(lineOf('Blanc de poulet')).toHaveTextContent('900 g');
-    expect(lineOf('Fruits')).toHaveTextContent('26 portions');
-    expect(lineOf('Pommes de terre')).toHaveTextContent('Poids cru estimé, pour 900 g cuit1,1 kg');
+  it('calcule la liste depuis les recettes choisies et leurs portions', async () => {
+    await choose('Saumon teriyaki, riz et brocolis', 2);
+    renderAt('/courses/achats');
+    expect(await screen.findByText('1 recette choisie')).toBeInTheDocument();
+    expect(lineOf('Saumon')).toHaveTextContent('360 g');
 
-    const meat = screen.getByRole('region', { name: 'Viandes et poissons' });
-    expect(meat).toHaveTextContent('0/4');
-    expect(within(meat).getAllByRole('button', { pressed: false })).toHaveLength(4);
+    await userEvent.click(
+      screen.getByRole('button', {
+        name: 'Une portion de plus : Saumon teriyaki, riz et brocolis',
+      }),
+    );
+    expect(lineOf('Saumon')).toHaveTextContent('540 g');
+    expect(await storage.meta.get('shoppingSelection')).toMatchObject([{ portions: 3 }]);
+
+    await userEvent.click(
+      screen.getByRole('button', { name: 'Retirer Saumon teriyaki, riz et brocolis' }),
+    );
+    expect(await screen.findByText('Rien à acheter')).toBeInTheDocument();
+  });
+
+  it("s'alimente depuis l'écran Recettes", async () => {
+    renderAt('/recettes');
+    const [first] = await screen.findAllByRole('button', { name: 'Ajouter aux courses' });
+    await userEvent.click(first as HTMLElement);
+    expect(await screen.findByRole('button', { name: 'Dans mes courses' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+    cleanup();
+
+    renderAt('/courses/achats');
+    expect(await screen.findByText('1 recette choisie')).toBeInTheDocument();
+    expect(screen.queryByText('Rien à acheter')).not.toBeInTheDocument();
   });
 
   it('coche, masque, modifie une quantité et ajoute un produit — état conservé au rechargement', async () => {
+    await choose('Saumon teriyaki, riz et brocolis', 2);
+    await choose('Poulet à la crème et aux champignons', 2);
     renderAt('/courses/achats');
-    await userEvent.click(await screen.findByRole('button', { name: 'Compléter le planning' }));
-    await screen.findByText('12 repas avec recette · 21 repas fixes');
+    await screen.findByText('2 recettes choisies');
 
     // Cocher
-    await userEvent.click(lineOf('Blanc de poulet'));
-    expect(lineOf('Blanc de poulet')).toHaveAttribute('aria-pressed', 'true');
+    await userEvent.click(lineOf('Saumon'));
+    expect(lineOf('Saumon')).toHaveAttribute('aria-pressed', 'true');
     const progress = screen.getByRole('progressbar', { name: 'Avancement des courses' });
     expect(progress).toHaveAttribute('aria-valuenow', '1');
 
     // Masquer les produits pris
     await userEvent.click(screen.getByRole('checkbox', { name: 'Masquer les produits pris' }));
-    expect(screen.queryByRole('button', { name: /^Blanc de poulet/ })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /^Saumon/ })).not.toBeInTheDocument();
     await userEvent.click(screen.getByRole('checkbox', { name: 'Masquer les produits pris' }));
 
     // Modifier une quantité
@@ -124,45 +162,11 @@ describe('Courses › À acheter', () => {
     cleanup();
     renderAt('/courses/achats');
     expect(await screen.findByRole('button', { name: /^Éponges/ })).toBeInTheDocument();
-    expect(lineOf('Blanc de poulet')).toHaveAttribute('aria-pressed', 'true');
+    expect(lineOf('Saumon')).toHaveAttribute('aria-pressed', 'true');
     expect(lineOf('Saumon')).toHaveTextContent('400 g');
 
     const [list] = await storage.shoppingLists.getAll();
-    expect(list?.id).toBe('2026-11-29~2026-12-05');
-    expect(list?.generated[`${seedId('ingredient', 'chicken-breast')}|g|raw`]?.checked).toBe(true);
+    expect(list?.generated[`${seedId('ingredient', 'salmon')}|g|raw`]?.checked).toBe(true);
     expect(list?.manualItems.map((i) => i.label)).toEqual(['Éponges']);
-  });
-
-  it('recalcule quand le planning change, en conservant les ajouts manuels', async () => {
-    renderAt('/courses/achats');
-    await userEvent.click(await screen.findByRole('button', { name: 'Compléter le planning' }));
-    await screen.findByText('12 repas avec recette · 21 repas fixes');
-    await userEvent.click(screen.getByRole('button', { name: 'Ajouter un produit' }));
-    await userEvent.type(screen.getByRole('textbox', { name: 'Produit' }), 'Café');
-    await userEvent.click(screen.getByRole('button', { name: 'Enregistrer' }));
-
-    // Le saumon est retiré du planning (ailleurs dans l'application).
-    const meals = await storage.plannedMeals.getAll();
-    for (const meal of meals.filter((m) => m.recipeNameSnapshot?.startsWith('Saumon'))) {
-      await storage.plannedMeals.delete(meal.id);
-    }
-    cleanup();
-    renderAt('/courses/achats');
-    expect(await screen.findByText('10 repas avec recette · 21 repas fixes')).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: /^Saumon/ })).not.toBeInTheDocument();
-    expect(lineOf('Riz basmati')).toHaveTextContent('300 g');
-    expect(lineOf('Café')).toBeInTheDocument();
-  });
-
-  it('change de période', async () => {
-    renderAt('/courses/achats');
-    await userEvent.click(await screen.findByRole('button', { name: 'Période' }));
-    await userEvent.click(screen.getByRole('button', { name: "7 jours dès aujourd'hui" }));
-    await userEvent.click(screen.getByRole('button', { name: 'Enregistrer' }));
-    expect(await screen.findByText('Courses du sam. 28 nov. au ven. 4 déc.')).toBeInTheDocument();
-    expect(await storage.meta.get('shoppingPeriod')).toEqual({
-      start: '2026-11-28',
-      end: '2026-12-04',
-    });
   });
 });

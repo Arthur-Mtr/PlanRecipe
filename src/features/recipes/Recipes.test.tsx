@@ -21,7 +21,7 @@ const checkRow = (label: string) =>
 
 describe('Bibliothèque › Recettes', () => {
   it('liste les six recettes du carnet et recherche par ingrédient', async () => {
-    renderAt('/bibliotheque/recettes');
+    renderAt('/recettes');
     const list = await screen.findByRole('list', { name: 'Recettes' });
     expect(within(list).getAllByRole('link')).toHaveLength(6);
     // Chaque carte affiche la photo de la recette et son état de conformité.
@@ -137,7 +137,7 @@ describe('Bibliothèque › Recettes', () => {
 
 describe('Édition de recette', () => {
   it('crée une recette avec un ingrédient puis ouvre sa fiche', async () => {
-    renderAt('/bibliotheque/recettes/nouvelle');
+    renderAt('/recettes/nouvelle');
     await userEvent.type(await screen.findByRole('textbox', { name: 'Nom' }), 'Omelette');
     await userEvent.click(screen.getByRole('button', { name: 'Enregistrer la recette' }));
     expect(screen.getByRole('alert')).toHaveTextContent('Ajoutez au moins un ingrédient.');
@@ -183,7 +183,7 @@ describe('Édition de recette', () => {
     await userEvent.click(await screen.findByRole('button', { name: 'Supprimer la recette' }));
     await userEvent.click(screen.getByRole('button', { name: 'Confirmer la suppression' }));
     expect(await screen.findByText('Recette supprimée')).toBeInTheDocument();
-    expect(router.state.location.pathname).toBe('/bibliotheque/recettes');
+    expect(router.state.location.pathname).toBe('/recettes');
     expect(await storage.recipes.getById(RECIPE_IDS.fajitas)).toBeUndefined();
   });
 

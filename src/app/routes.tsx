@@ -1,6 +1,4 @@
 import { Navigate, type RouteObject } from 'react-router';
-import { IngredientDetailPage } from '@/features/ingredients/IngredientDetailPage';
-import { IngredientsView } from '@/features/ingredients/IngredientsView';
 import { InventoryView } from '@/features/inventory/InventoryView';
 import { TodayView } from '@/features/meal-planner/TodayView';
 import { WeekView } from '@/features/meal-planner/WeekView';
@@ -15,7 +13,6 @@ import { SpaceLayout } from '@/layouts/SpaceLayout';
 import {
   DEFAULT_ROUTE,
   LEGACY_REDIRECTS,
-  LIBRARY_TABS,
   PLANNING_TABS,
   ROUTES,
   SHOPPING_TABS,
@@ -47,19 +44,8 @@ export const routes: RouteObject[] = [
       },
       {
         path: ROUTES.library,
-        element: (
-          <SpaceLayout
-            title="Bibliothèque"
-            subtitle="Qu'est-ce que je peux cuisiner ?"
-            tabs={LIBRARY_TABS}
-            tabsLabel="Rubrique de la bibliothèque"
-          />
-        ),
-        children: [
-          { index: true, element: redirectTo(ROUTES.libraryRecipes) },
-          { path: ROUTES.libraryRecipes, element: <RecipesView /> },
-          { path: ROUTES.libraryIngredients, element: <IngredientsView /> },
-        ],
+        element: <SpaceLayout title="Recettes" subtitle="Quelles recettes je choisis ?" />,
+        children: [{ index: true, element: <RecipesView /> }],
       },
       {
         path: ROUTES.shopping,
@@ -78,8 +64,6 @@ export const routes: RouteObject[] = [
         ],
       },
       { path: ROUTES.nutritionPlan, element: <NutritionPlanPage /> },
-      // Fiche ingrédient : hors du contrôle segmenté, l'onglet Bibliothèque reste actif.
-      { path: ROUTES.ingredientDetail, element: <IngredientDetailPage /> },
       { path: ROUTES.recipeNew, element: <RecipeEditPage /> },
       { path: ROUTES.recipeDetail, element: <RecipeDetailPage /> },
       { path: ROUTES.recipeEdit, element: <RecipeEditPage /> },

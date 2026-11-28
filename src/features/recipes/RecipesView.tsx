@@ -13,6 +13,7 @@ import {
 import type { Recipe } from '@/domain/models';
 import { filterRecipes, recipeCategories, recipeDuration } from '@/domain/recipes/library';
 import { analyzeRecipe } from '@/domain/recipes/program-check';
+import { useRecipeSelection } from '@/features/shopping-list/useRecipeSelection';
 import { RecipeImage } from './RecipeImage';
 import { useRecipeLibrary } from './useRecipeLibrary';
 import styles from './Recipes.module.scss';
@@ -23,10 +24,11 @@ function meta(recipe: Recipe): string {
   return duration ? `${String(duration)} min · ${servings}` : servings;
 }
 
-/** Bibliothèque › Recettes : recherche, filtre par catégorie, création. */
+/** Recettes : recherche, filtre par catégorie, création. */
 export function RecipesView() {
   const navigate = useNavigate();
   const { result, recipes, context } = useRecipeLibrary();
+  const selection = useRecipeSelection();
   const [query, setQuery] = useState('');
   const [category, setCategory] = useState<string | null>(null);
 
@@ -116,6 +118,17 @@ export function RecipesView() {
                     )}
                   </span>
                 </Link>
+                <Button
+                  size="sm"
+                  variant={selection.isSelected(recipe.id) ? 'primary' : 'secondary'}
+                  icon={selection.isSelected(recipe.id) ? 'check' : 'cart'}
+                  aria-pressed={selection.isSelected(recipe.id)}
+                  onClick={() => {
+                    void selection.toggle(recipe);
+                  }}
+                >
+                  {selection.isSelected(recipe.id) ? 'Dans mes courses' : 'Ajouter aux courses'}
+                </Button>
               </li>
             );
           })}
