@@ -15,7 +15,7 @@ Légende : ✅ terminé et vérifié · 🚧 en cours · ⏳ à faire · ❓ en 
 | 7     | Inventaire                                   | ⏳                                |
 | 8     | Liste de courses                             | ✅ (2026-11-28)                   |
 | 9     | Vue Aujourd'hui complète (ex-dashboard)      | ⏳                                |
-| 10    | PWA et hors connexion                        | ⏳                                |
+| 10    | PWA et hors connexion                        | 🚧 prêt, publication à valider    |
 | 11    | Tests ordinateur et smartphone               | ⏳                                |
 | 12    | Corrections issues de l'usage réel           | ⏳                                |
 
@@ -157,6 +157,30 @@ Détail dans `docs/functional-specifications.md` § 2 et § 3.2.
 6. ✅ **Pain non blanc** : gramme pour gramme avec les féculents crus, dans la limite prévue.
 7. ✅ **Semaine** : commence le lundi.
 
+## Phase 10 — PWA, hors connexion et déploiement (2026-11-28, avancée à la demande du Product Owner)
+
+- ✅ PWA installable (iOS et Android) : manifeste, icônes (dont maskable et apple-touch-icon),
+  balises iOS ; `vite-plugin-pwa` (Workbox, `generateSW`)
+- ✅ Hors connexion : toute l'application (code, styles, photos) en cache ; navigation de repli
+  vers `index.html` ; vérifié serveur arrêté
+- ✅ Mise à jour proposée par un bandeau (« Mettre à jour » / « Plus tard »), jamais imposée ;
+  vérification horaire quand l'app reste ouverte
+- ✅ Données locales préservées : stockage persistant demandé ; IndexedDB jamais touchée par les
+  mises à jour ; migrations et seeds non destructifs (inchangés)
+- ✅ Export/import JSON (Espace personnel → « Mes données ») : instantané de tous les stores +
+  `meta`, validation du fichier, refus d'une version plus récente, import atomique en
+  remplacement total avec double confirmation ; partage natif sur mobile
+- ✅ Préparation Vercel : `vercel.json` (SPA, en-têtes de cache et de sécurité, non-indexation)
+- ✅ Protection d'accès par mot de passe (`ACCESS_PASSWORD`, middleware Vercel, cookie
+  HttpOnly 400 jours), fermée par défaut
+- ✅ Audit des données de démarrage : aucune donnée identifiante ni médicale confidentielle
+  (détail dans `docs/deploiement.md` § 6)
+- ✅ Vérifications : typecheck, lint, 275 tests, build ; contrôle visuel mobile et desktop ;
+  service worker actif et app fonctionnelle serveur arrêté (build de production)
+- ⏳ Publication : création du dépôt GitHub privé, du projet Vercel et du mot de passe par le
+  Product Owner (`docs/deploiement.md`), puis test sur iPhone/Android réels
+- ⏳ Middleware Vercel à vérifier sur le premier déploiement (non exécutable en local)
+
 ## Décisions en attente
 
 1. ❓ **Direction artistique** : palette verte provisoire, thème sombre automatique.
@@ -173,12 +197,14 @@ Détail dans `docs/functional-specifications.md` § 2 et § 3.2.
 8. ✅ **Légumes en grammes** (décision du Product Owner) : tous les légumes des recettes sont
    pesés, oignon compris, et comptent dans les 100 g minimum par repas. Poids provisoires
    (poivron 150 g, oignon 100 g) à ajuster après pesée dans l’éditeur.
-9. ❓ **Graines de sésame** comptées comme oléagineux (15 g = 1 portion), d'après le carnet de
-   recettes — à confirmer.
+9. ❓ **Contenu santé publié** : le programme PDM6, les recommandations et les photos du carnet
+   font partie de l’application déployée (protégée par mot de passe). À conserver ou à
+   neutraliser avant publication (docs/deploiement.md § 6).
+10. ❓ **Graines de sésame** comptées comme oléagineux (15 g = 1 portion), d'après le carnet de
+    recettes — à confirmer.
 
 ## Idées pour plus tard (hors V1)
 
-- Export/import JSON des données personnelles (recommandé avant usage réel prolongé).
 - Bouton « Restaurer le programme PDM6 » en cas de modification malencontreuse.
 - Indicateurs de suivi des recommandations (poisson, légumes crus, eau).
 - Dates de péremption, déduction automatique du stock après consommation.

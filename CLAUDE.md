@@ -24,9 +24,10 @@ Documents de référence :
 ## Stack
 
 React 19 · Vite 8 · TypeScript 6 (strict) · SCSS (sass-embedded, CSS Modules) ·
-React Router 8 (`react-router`, mode data router) · IndexedDB via `idb` ·
+React Router 8 (`react-router`, mode data router) · IndexedDB via `idb` · PWA (`vite-plugin-pwa`) ·
 Vitest 5 + Testing Library + jsdom + fake-indexeddb · ESLint 10 (typescript-eslint strict
-type-checked) · Prettier. PWA (`vite-plugin-pwa`) prévue en phase 10.
+type-checked) · Prettier. Déploiement prévu sur Vercel (`vercel.json`, `middleware.ts`) :
+voir `docs/deploiement.md`.
 
 ## Commandes
 
@@ -138,6 +139,10 @@ Alias d'import : `@/` → `src/`.
 - **Dépendances** : n'en ajouter qu'avec justification (noter la décision dans la spec technique).
 - **Référence** : la semaine de rotation doit toujours redonner la liste de courses type
   (test `shopping-list.test.ts`) — à garder vert.
+- **PWA** : le service worker n'est actif qu'avec `npm run build` + `preview` (config `preview` du
+  `launch.json`, port 5174) ; après un test, le désinscrire pour ne pas polluer le serveur de dev.
+  Sauvegarde JSON : `services/storage/backup.ts` — toute évolution de `DB_VERSION` doit aussi
+  convertir les anciennes sauvegardes dans `parseBackup`.
 - Une fonctionnalité n'est « terminée » dans la roadmap qu'après implémentation **et** vérification
   (`npm run check` + `npm run build` + contrôle visuel mobile/desktop).
 

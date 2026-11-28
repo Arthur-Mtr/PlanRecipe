@@ -2,8 +2,9 @@ import '@testing-library/jest-dom/vitest';
 import { cleanup } from '@testing-library/react';
 import { afterEach } from 'vitest';
 
+// (Ignoré dans les tests en environnement Node, ex. deploy/.)
 // jsdom n'implémente pas encore <dialog> : émulation minimale de showModal/close.
-if (!('showModal' in HTMLDialogElement.prototype)) {
+if (typeof HTMLDialogElement !== 'undefined' && !('showModal' in HTMLDialogElement.prototype)) {
   Object.assign(HTMLDialogElement.prototype, {
     showModal(this: HTMLDialogElement) {
       this.setAttribute('open', '');

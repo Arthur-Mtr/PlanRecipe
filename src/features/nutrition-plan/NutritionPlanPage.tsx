@@ -10,6 +10,7 @@ import {
   upsertComponent,
   upsertSlot,
 } from '@/domain/nutrition-plan/editing';
+import { DataBackupSection } from '@/features/data-backup/DataBackupSection';
 import { ComponentSheet } from './ComponentSheet';
 import { FatRuleCard } from './FatRuleCard';
 import { FatRuleSheet } from './FatRuleSheet';
@@ -150,6 +151,8 @@ export function NutritionPlanPage() {
           </Card>
         </section>
       )}
+
+      <DataBackupSection />
 
       {editing?.kind === 'slot' && (
         <SlotSheet

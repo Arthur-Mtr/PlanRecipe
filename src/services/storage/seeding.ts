@@ -2,7 +2,7 @@ import type { BaseEntity } from '@/domain/models';
 import type { AppStorage } from './app-storage';
 import type { Repository } from './repository';
 
-type SeedableStore = Exclude<keyof AppStorage, 'meta'>;
+type SeedableStore = Exclude<keyof AppStorage, 'meta' | 'backup'>;
 type StoreEntity<K extends SeedableStore> =
   AppStorage[K] extends Repository<infer E extends BaseEntity> ? E : never;
 
