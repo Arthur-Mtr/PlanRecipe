@@ -122,7 +122,26 @@ Légende : ✅ terminé et vérifié · 🚧 en cours · ⏳ à faire · ❓ en 
   fruits précis à ajouter plus tard selon les habitudes du Product Owner
 - ✅ Vérifications : typecheck, lint, 241 tests, build ; contrôle visuel
 
-## Phase 8 — Liste de courses (2026-11-28, avancée à la demande du Product Owner)- ✅ **Planning minimal** (prérequis, vue Semaine) : semaines du lundi au dimanche, une recette par déjeuner et dîner (instantané des quantités d’une portion), repas fixes du programme ajoutés automatiquement, bouton « Compléter avec la rotation du carnet » (créneaux vides uniquement)- ✅ Calcul des besoins depuis le planning et le programme (aucune liste statique) : agrégation des ingrédients identiques, addition des quantités compatibles, lignes séparées sinon, « selon les goûts » sans quantité, fruits au choix en portions- ✅ Pommes de terre converties en poids cru (× 1,22) ; déduction du stock prête (inventaire en phase 7), jamais de quantité négative- ✅ Rayons dans l’ordre du magasin ; grandes lignes à cocher d’un geste ; progression épinglée ; « Masquer les produits pris » ; quantité modifiable ; produits ajoutés à la main- ✅ Recalcul à chaque ouverture : coches, quantités modifiées et ajouts manuels conservés (enregistrés par période) ; période par défaut dimanche → samedi, modifiable- ✅ Vérification de référence : la semaine de rotation du carnet redonne exactement la liste de courses type du Product Owner (52 produits, mêmes quantités)- ✅ Vérifications : typecheck, lint, 260 tests, build ; contrôle visuel mobile et desktop- ⏳ Vue Aujourd’hui, duplication de journée/semaine, modification d’un repas (phase 6)- ⏳ Inventaire (phase 7) : la déduction des stocks s’activera automatiquement
+## Phase 8 — Liste de courses (2026-11-28, avancée à la demande du Product Owner)
+
+- ✅ **Planning minimal** (prérequis, vue Semaine) : semaines du lundi au dimanche, une recette
+  par déjeuner et dîner (instantané des quantités d’une portion), repas fixes du programme
+  ajoutés automatiquement, bouton « Compléter avec la rotation du carnet » (créneaux vides
+  uniquement)
+- ✅ Calcul des besoins depuis le planning et le programme (aucune liste statique) :
+  agrégation des ingrédients identiques, addition des quantités compatibles, lignes séparées
+  sinon, « selon les goûts » sans quantité, fruits au choix en portions
+- ✅ Pommes de terre converties en poids cru (× 1,22) ; déduction du stock prête (inventaire en
+  phase 7), jamais de quantité négative
+- ✅ Rayons dans l’ordre du magasin ; grandes lignes à cocher d’un geste ; progression
+  épinglée ; « Masquer les produits pris » ; quantité modifiable ; produits ajoutés à la main
+- ✅ Recalcul à chaque ouverture : coches, quantités modifiées et ajouts manuels conservés
+  (enregistrés par période) ; période par défaut dimanche → samedi, modifiable
+- ✅ Vérification de référence : la semaine de rotation du carnet redonne exactement la liste
+  de courses type du Product Owner (52 produits, mêmes quantités)
+- ✅ Vérifications : typecheck, lint, 260 tests, build ; contrôle visuel mobile et desktop
+- ⏳ Vue Aujourd’hui, duplication de journée/semaine, modification d’un repas (phase 6)
+- ⏳ Inventaire (phase 7) : la déduction des stocks s’activera automatiquement
 
 ## Décisions validées (Product Owner, 2026-11-27)
 
