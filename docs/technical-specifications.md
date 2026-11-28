@@ -217,29 +217,30 @@ Identifiants stables `seed:<type>:<clé>` ; un test vérifie l'intégrité des r
 
 ## 8. Journal des décisions techniques
 
-| Date       | Décision                                                                             | Raison                                                                                    |
-| ---------- | ------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------- |
-| 2026-11-27 | Projet créé manuellement (pas de `create-vite`)                                      | Contrôle de la configuration, répertoire initial vide                                     |
-| 2026-11-27 | `idb` pour IndexedDB                                                                 | API à promesses typée, très légère ; l'API brute est verbeuse et sujette aux erreurs      |
-| 2026-11-27 | `sass-embedded` plutôt que `sass`                                                    | Compilateur Dart natif, plus rapide, recommandé par Vite                                  |
-| 2026-11-27 | CSS Modules + variables CSS                                                          | Styles isolés par composant ; thème modifiable à l'exécution                              |
-| 2026-11-27 | `createBrowserRouter`                                                                | Mode recommandé ; compatible PWA et Capacitor (à revalider en phase Capacitor)            |
-| 2026-11-27 | Pas de gestionnaire d'état global                                                    | Pas de besoin identifié à ce stade                                                        |
-| 2026-11-27 | Pages rangées par module (`features/`)                                               | Modules autonomes, pas de dossier `pages/`                                                |
-| 2026-11-27 | Révision UX : 3 espaces + espace personnel                                           | Regroupement par besoin utilisateur ; modules métier inchangés dans le code               |
-| 2026-11-27 | Vues internes = routes imbriquées                                                    | URL directes, retour arrière, état actif fiable sans état local                           |
-| 2026-11-27 | Navigation dans le header dès 768 px (plus de sidebar)                               | Trois entrées seulement : une sidebar serait surdimensionnée                              |
-| 2026-11-27 | Feuille modale sur `<dialog>` natif                                                  | Focus piégé, Échap et fond gérés par le navigateur, sans dépendance                       |
-| 2026-11-27 | Saisie numérique en texte + `parseDecimal`                                           | `type="number"` refuse la virgule selon les navigateurs ; clavier décimal via `inputMode` |
-| 2026-11-27 | Contexte React pour le stockage, sans gestionnaire d'état                            | Besoin limité à l'accès aux repositories ; `useAsync` couvre les chargements              |
-| 2026-11-27 | Catalogue `/design` en développement uniquement                                      | Validation visuelle des composants sans alourdir l'application                            |
-| 2026-11-27 | Tables d'équivalences et ingrédients de base chargés dès la phase 3                  | Le programme y fait référence ; l'interface et le moteur de conversion restent en phase 4 |
-| 2026-11-27 | Aliments du programme : saisie libre, ingrédient ou famille d'équivalences (phase 4) | Les repas fixes visent des ingrédients précis ; les repas variables, des familles         |
-| 2026-11-27 | Fiche ingrédient en page dédiée (`/bibliotheque/ingredients/:id`)                    | URL partageable, retour arrière ; l'onglet Bibliothèque reste actif                       |
-| 2026-11-27 | Conversion par la colonne de référence, proportionnelle seulement à rapport constant | Applique les décisions validées sans inventer d'extrapolation                             |
-| 2026-11-27 | Rayons par défaut issus de la liste de courses du Product Owner                      | Ordre du parcours en magasin réel                                                         |
-| 2026-11-27 | Quantités de recette pour la recette entière, analyse par portion                    | Saisie naturelle ; la comparaison au programme se fait par repas                          |
-| 2026-11-27 | Correctifs de seeds via `updateIfUnmodified`                                         | Améliorer les données de départ sans jamais écraser une modification utilisateur          |
-| 2026-11-27 | Éditeur de recette en page dédiée, lignes d'ingrédients en feuille                   | Formulaire long : page plein écran ; ligne : saisie courte et ciblée                      |
-| 2026-11-27 | Image de recette reportée                                                            | Nécessite un stockage de fichiers (Blob) et une migration ; non prioritaire               |
-| 2026-11-27 | Formulaires montés à l'ouverture de la feuille (clé par élément)                     | État du formulaire toujours réinitialisé, sans effet de synchronisation                   |
+| Date       | Décision                                                                             | Raison                                                                                         |
+| ---------- | ------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------- |
+| 2026-11-27 | Projet créé manuellement (pas de `create-vite`)                                      | Contrôle de la configuration, répertoire initial vide                                          |
+| 2026-11-27 | `idb` pour IndexedDB                                                                 | API à promesses typée, très légère ; l'API brute est verbeuse et sujette aux erreurs           |
+| 2026-11-27 | `sass-embedded` plutôt que `sass`                                                    | Compilateur Dart natif, plus rapide, recommandé par Vite                                       |
+| 2026-11-27 | CSS Modules + variables CSS                                                          | Styles isolés par composant ; thème modifiable à l'exécution                                   |
+| 2026-11-27 | `createBrowserRouter`                                                                | Mode recommandé ; compatible PWA et Capacitor (à revalider en phase Capacitor)                 |
+| 2026-11-27 | Pas de gestionnaire d'état global                                                    | Pas de besoin identifié à ce stade                                                             |
+| 2026-11-27 | Pages rangées par module (`features/`)                                               | Modules autonomes, pas de dossier `pages/`                                                     |
+| 2026-11-27 | Révision UX : 3 espaces + espace personnel                                           | Regroupement par besoin utilisateur ; modules métier inchangés dans le code                    |
+| 2026-11-27 | Vues internes = routes imbriquées                                                    | URL directes, retour arrière, état actif fiable sans état local                                |
+| 2026-11-27 | Navigation dans le header dès 768 px (plus de sidebar)                               | Trois entrées seulement : une sidebar serait surdimensionnée                                   |
+| 2026-11-27 | Feuille modale sur `<dialog>` natif                                                  | Focus piégé, Échap et fond gérés par le navigateur, sans dépendance                            |
+| 2026-11-27 | Saisie numérique en texte + `parseDecimal`                                           | `type="number"` refuse la virgule selon les navigateurs ; clavier décimal via `inputMode`      |
+| 2026-11-27 | Contexte React pour le stockage, sans gestionnaire d'état                            | Besoin limité à l'accès aux repositories ; `useAsync` couvre les chargements                   |
+| 2026-11-27 | Catalogue `/design` en développement uniquement                                      | Validation visuelle des composants sans alourdir l'application                                 |
+| 2026-11-27 | Tables d'équivalences et ingrédients de base chargés dès la phase 3                  | Le programme y fait référence ; l'interface et le moteur de conversion restent en phase 4      |
+| 2026-11-27 | Aliments du programme : saisie libre, ingrédient ou famille d'équivalences (phase 4) | Les repas fixes visent des ingrédients précis ; les repas variables, des familles              |
+| 2026-11-27 | Fiche ingrédient en page dédiée (`/bibliotheque/ingredients/:id`)                    | URL partageable, retour arrière ; l'onglet Bibliothèque reste actif                            |
+| 2026-11-27 | Conversion par la colonne de référence, proportionnelle seulement à rapport constant | Applique les décisions validées sans inventer d'extrapolation                                  |
+| 2026-11-27 | Rayons par défaut issus de la liste de courses du Product Owner                      | Ordre du parcours en magasin réel                                                              |
+| 2026-11-27 | Quantités de recette pour la recette entière, analyse par portion                    | Saisie naturelle ; la comparaison au programme se fait par repas                               |
+| 2026-11-27 | Correctifs de seeds via `updateIfUnmodified`                                         | Améliorer les données de départ sans jamais écraser une modification utilisateur               |
+| 2026-11-27 | Éditeur de recette en page dédiée, lignes d'ingrédients en feuille                   | Formulaire long : page plein écran ; ligne : saisie courte et ciblée                           |
+| 2026-11-28 | Photos des recettes du carnet incluses dans l’application (`src/assets/recipes`)     | Disponibles hors connexion, sans stockage de fichiers ; `imageId` → URL via `recipe-images.ts` |
+| 2026-11-28 | Import de photo utilisateur reporté                                                  | Nécessite un stockage de fichiers (Blob) et une migration ; même champ `imageId`               |
+| 2026-11-27 | Formulaires montés à l'ouverture de la feuille (clé par élément)                     | État du formulaire toujours réinitialisé, sans effet de synchronisation                        |

@@ -105,7 +105,9 @@ Légende : ✅ terminé et vérifié · 🚧 en cours · ⏳ à faire · ❓ en 
 - ✅ Éditeur : création, modification, suppression ; ingrédients principal/secondaire ;
   remplacement par un équivalent avec la quantité recalculée par le carnet
 - ✅ Vérifications : typecheck, lint, 238 tests, build ; contrôle visuel mobile et desktop
-- ⏳ Image de recette (prévue dans le modèle, non implémentée)
+- ✅ Photos des 6 recettes du carnet (fournies par le Product Owner) : liste en grille de cartes
+  (photo, nom, durée, portions, badge de conformité) et photo en tête de fiche
+- ⏳ Import d’une photo pour une nouvelle recette (stockage local de fichiers à prévoir)
 
 ### Vérification avec le carnet du diététicien (2026-11-27)
 

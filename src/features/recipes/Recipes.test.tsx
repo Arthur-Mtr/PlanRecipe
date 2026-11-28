@@ -24,6 +24,14 @@ describe('Bibliothèque › Recettes', () => {
     renderAt('/bibliotheque/recettes');
     const list = await screen.findByRole('list', { name: 'Recettes' });
     expect(within(list).getAllByRole('link')).toHaveLength(6);
+    // Chaque carte affiche la photo de la recette et son état de conformité.
+    for (const card of within(list).getAllByRole('link')) {
+      expect(card.querySelector('img')?.getAttribute('src')).toMatch(/\.webp$/);
+      expect(card).toHaveTextContent('Conforme');
+    }
+    const salmon = within(list).getByText('Saumon teriyaki, riz et brocolis').closest('a');
+    expect(salmon?.querySelector('img')?.getAttribute('src')).toMatch(/salmon-teriyaki/);
+    expect(salmon).toHaveTextContent('25 min · 2 portions');
 
     await userEvent.type(
       screen.getByRole('searchbox', { name: 'Rechercher une recette' }),
@@ -121,6 +129,9 @@ describe('Bibliothèque › Recettes', () => {
     ).toBeInTheDocument();
     expect(router.state.location.pathname).not.toBe(recipePath(RECIPE_IDS.bolognese));
     expect(await storage.recipes.getAll()).toHaveLength(7);
+    const copy = (await storage.recipes.getAll()).find((r) => r.name.endsWith('(copie)'));
+    expect(copy?.imageId).toBe('seed:recipe-image:pasta-bolognese');
+    expect(document.querySelector('main img')?.getAttribute('src')).toMatch(/pasta-bolognese/);
   });
 });
 
@@ -142,6 +153,8 @@ describe('Édition de recette', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Enregistrer la recette' }));
     expect(await screen.findByRole('heading', { level: 1, name: 'Omelette' })).toBeInTheDocument();
     expect(screen.getByText('Recette créée')).toBeInTheDocument();
+    // Recette sans photo : emplacement neutre, aucune image cassée.
+    expect(document.querySelector('main img')).toBeNull();
   });
 
   it('remplace un ingrédient par un équivalent avec la quantité du carnet', async () => {

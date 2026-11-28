@@ -258,6 +258,10 @@ Les deux vues exploitent les **mêmes données** (repas planifiés) : un seul sy
   seulement signalés (« à compléter au repas »).
 - **Remplacer par un équivalent** : ingrédients partageant une table du carnet ; quantité
   recalculée par portion (valeurs du carnet ou proportionnel à rapport constant), sinon refus.
+- **Photos** : liste des recettes en grille de cartes (photo, nom, durée, portions, badge
+  « Conforme » ou « À ajuster ») ; photo en tête de fiche ; une recette sans photo affiche un
+  emplacement neutre. Les photos des 6 recettes du carnet sont fournies par le Product Owner ;
+  l’import d’une photo pour une nouvelle recette viendra plus tard. Une copie garde la photo.
 - **Dupliquer** crée une copie indépendante ; **supprimer** est confirmé et n'affecte pas les
   repas déjà planifiés (instantanés).
 

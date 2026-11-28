@@ -80,6 +80,9 @@ const base = {
   ...seedTimestamps,
 } as const;
 
+/** Identifiant de la photo d'une recette du carnet (photos fournies par le Product Owner). */
+export const recipeImageId = (key: string) => seedId('recipe-image', key);
+
 export const RECIPE_IDS = {
   chickenMushrooms: seedId('recipe', 'chicken-cream-mushrooms'),
   bolognese: seedId('recipe', 'pasta-bolognese'),
@@ -93,6 +96,7 @@ export const NOTEBOOK_RECIPES: readonly Recipe[] = [
   {
     ...base,
     id: RECIPE_IDS.chickenMushrooms,
+    imageId: recipeImageId('chicken-cream-mushrooms'),
     name: 'Poulet à la crème et aux champignons',
     totalTimeMinutes: 25,
     tags: ['poulet', 'riz'],
@@ -123,6 +127,7 @@ export const NOTEBOOK_RECIPES: readonly Recipe[] = [
   {
     ...base,
     id: RECIPE_IDS.bolognese,
+    imageId: recipeImageId('pasta-bolognese'),
     name: 'Pâtes à la bolognaise',
     totalTimeMinutes: 30,
     description: 'Préparation : 25 à 30 minutes.',
@@ -158,6 +163,7 @@ export const NOTEBOOK_RECIPES: readonly Recipe[] = [
   {
     ...base,
     id: RECIPE_IDS.salmonTeriyaki,
+    imageId: recipeImageId('salmon-teriyaki'),
     name: 'Saumon teriyaki, riz et brocolis',
     totalTimeMinutes: 25,
     tags: ['poisson', 'poisson gras', 'riz'],
@@ -190,6 +196,7 @@ export const NOTEBOOK_RECIPES: readonly Recipe[] = [
   {
     ...base,
     id: RECIPE_IDS.fajitas,
+    imageId: recipeImageId('chicken-fajitas'),
     name: 'Fajitas mexicaines au poulet',
     totalTimeMinutes: 25,
     tags: ['poulet', 'tortillas'],
@@ -227,6 +234,7 @@ export const NOTEBOOK_RECIPES: readonly Recipe[] = [
   {
     ...base,
     id: RECIPE_IDS.curry,
+    imageId: recipeImageId('chicken-coconut-curry'),
     name: 'Poulet curry coco, semoule et légumes',
     totalTimeMinutes: 25,
     tags: ['poulet', 'semoule'],
@@ -261,6 +269,7 @@ export const NOTEBOOK_RECIPES: readonly Recipe[] = [
   {
     ...base,
     id: RECIPE_IDS.cod,
+    imageId: recipeImageId('cod-roasted-potatoes'),
     name: 'Cabillaud, pommes de terre rôties et sauce crémeuse au citron',
     prepTimeMinutes: 10,
     totalTimeMinutes: 50,

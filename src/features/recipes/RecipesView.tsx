@@ -1,33 +1,26 @@
 import { useState } from 'react';
-import { useNavigate } from 'react-router';
+import { Link, useNavigate } from 'react-router';
 import { recipePath, ROUTES } from '@/app/navigation';
 import {
+  Badge,
   Button,
   EmptyState,
   ErrorState,
   FilterChips,
-  List,
-  ListItem,
   LoadingState,
   SearchBar,
 } from '@/components/ui';
-import type { Ingredient, Recipe } from '@/domain/models';
+import type { Recipe } from '@/domain/models';
 import { filterRecipes, recipeCategories, recipeDuration } from '@/domain/recipes/library';
+import { analyzeRecipe } from '@/domain/recipes/program-check';
+import { RecipeImage } from './RecipeImage';
 import { useRecipeLibrary } from './useRecipeLibrary';
 import styles from './Recipes.module.scss';
 
-function subtitle(recipe: Recipe, ingredients: readonly Ingredient[]): string {
-  const parts: string[] = [];
+function meta(recipe: Recipe): string {
   const duration = recipeDuration(recipe);
-  if (duration) parts.push(`${String(duration)} min`);
-  parts.push(`${String(recipe.servings)} portion${recipe.servings > 1 ? 's' : ''}`);
-  const mains = recipe.ingredients
-    .filter((line) => line.role === 'main')
-    .slice(0, 2)
-    .map((line) => ingredients.find((i) => i.id === line.ingredientId)?.name)
-    .filter(Boolean);
-  if (mains.length > 0) parts.push(mains.join(', '));
-  return parts.join(' · ');
+  const servings = `${String(recipe.servings)} portion${recipe.servings > 1 ? 's' : ''}`;
+  return duration ? `${String(duration)} min · ${servings}` : servings;
 }
 
 /** Bibliothèque › Recettes : recherche, filtre par catégorie, création. */
@@ -104,16 +97,29 @@ export function RecipesView() {
           }
         />
       ) : (
-        <List label="Recettes">
-          {visible.map((recipe) => (
-            <ListItem
-              key={recipe.id}
-              title={recipe.name}
-              subtitle={subtitle(recipe, context.ingredients)}
-              to={recipePath(recipe.id)}
-            />
-          ))}
-        </List>
+        <ul className={styles.grid} aria-label="Recettes">
+          {visible.map((recipe, index) => {
+            const compliant = analyzeRecipe(recipe, context).checks.every(
+              (check) => check.status === 'ok' || check.status === 'info',
+            );
+            return (
+              <li key={recipe.id}>
+                <Link to={recipePath(recipe.id)} className={styles.card}>
+                  <RecipeImage recipe={recipe} variant="card" eager={index < 4} />
+                  <span className={styles.cardBody}>
+                    <span className={styles.cardTitle}>{recipe.name}</span>
+                    <span className={styles.cardMeta}>{meta(recipe)}</span>
+                    {context.plan && (
+                      <Badge tone={compliant ? 'primary' : 'neutral'}>
+                        {compliant ? 'Conforme' : 'À ajuster'}
+                      </Badge>
+                    )}
+                  </span>
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
       )}
     </div>
   );

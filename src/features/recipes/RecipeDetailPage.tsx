@@ -21,6 +21,8 @@ import { analyzeRecipe } from '@/domain/recipes/program-check';
 import { perPortion, scaleQuantity } from '@/domain/recipes/quantities';
 import { createId } from '@/utils/id';
 import { ProgramCheckCard } from './ProgramCheckCard';
+import { RecipeImage } from './RecipeImage';
+import { recipeImageKey } from './recipe-images';
 import { useRecipeLibrary } from './useRecipeLibrary';
 import styles from './Recipes.module.scss';
 
@@ -71,6 +73,9 @@ export function RecipeDetailPage() {
 
   const duplicate = async () => {
     const copy = duplicateRecipe(recipe, createId, new Date().toISOString());
+    // La copie garde la photo de l'original (y compris une recette du carnet sans `imageId`).
+    const imageKey = recipeImageKey(recipe);
+    if (imageKey) copy.imageId = imageKey;
     const saved = await save(copy, 'Recette dupliquée');
     if (saved) void navigate(recipePath(saved.id));
   };
@@ -78,6 +83,7 @@ export function RecipeDetailPage() {
   return (
     <>
       {backLink}
+      <RecipeImage recipe={recipe} variant="hero" eager />
       <PageHeader
         title={recipe.name}
         subtitle={meta}
