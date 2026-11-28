@@ -1,6 +1,6 @@
 // Middleware Vercel (Routing Middleware, exécuté avant les fichiers statiques).
 // Protège tout le site par mot de passe ; voir deploy/access-gate.ts et docs/deploiement.md.
-import { handleAccess } from './deploy/access-gate';
+import { handleAccess } from './deploy/access-gate.js';
 
 export const config = {
   // Icônes laissées publiques : iOS les télécharge sans cookie lors de l'ajout à l'écran d'accueil.
