@@ -39,14 +39,16 @@ describe('Navigation', () => {
   ])('affiche la vue %s', async (path, space, view) => {
     renderAt(path);
     expect(screen.getByRole('heading', { level: 1, name: space })).toBeInTheDocument();
-    const developedViews: Record<string, string> = {
-      // Vues développées : leur liste se charge depuis le stockage.
-      Ingrédients: 'Rechercher un ingrédient',
-      Recettes: 'Rechercher une recette',
+    // Vues développées : un élément caractéristique, chargé depuis le stockage.
+    const developedViews: Record<string, () => Promise<HTMLElement>> = {
+      Ingrédients: () => screen.findByRole('searchbox', { name: 'Rechercher un ingrédient' }),
+      Recettes: () => screen.findByRole('searchbox', { name: 'Rechercher une recette' }),
+      Semaine: () => screen.findByRole('button', { name: 'Semaine précédente' }),
+      'À acheter': () => screen.findByRole('button', { name: 'Ajouter un produit' }),
     };
-    const search = developedViews[view];
-    if (search) {
-      expect(await screen.findByRole('searchbox', { name: search })).toBeInTheDocument();
+    const developed = developedViews[view];
+    if (developed) {
+      expect(await developed()).toBeInTheDocument();
     } else {
       expect(screen.getByRole('heading', { level: 2, name: view })).toBeInTheDocument();
     }

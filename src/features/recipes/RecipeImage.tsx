@@ -5,8 +5,8 @@ import styles from './RecipeImage.module.scss';
 
 interface RecipeImageProps {
   recipe: Pick<Recipe, 'id' | 'imageId'>;
-  /** `card` : vignette de la liste ; `hero` : bandeau en tête de fiche. */
-  variant: 'card' | 'hero';
+  /** `card` : vignette de la liste ; `hero` : bandeau en tête de fiche ; `thumb` : miniature carrée. */
+  variant: 'card' | 'hero' | 'thumb';
   /** Chargement prioritaire (image visible dès l'ouverture). */
   eager?: boolean;
 }
@@ -23,7 +23,7 @@ export function RecipeImage({ recipe, variant, eager = false }: RecipeImageProps
   if (!url) {
     return (
       <div className={`${className} ${styles.placeholder}`} aria-hidden="true">
-        <Icon name="book" size={variant === 'hero' ? 40 : 28} />
+        <Icon name="book" size={variant === 'hero' ? 40 : variant === 'thumb' ? 20 : 28} />
       </div>
     );
   }

@@ -4,20 +4,20 @@ Légende : ✅ terminé et vérifié · 🚧 en cours · ⏳ à faire · ❓ en 
 
 ## Avancement des phases
 
-| Phase | Contenu                                      | Statut          |
-| ----- | -------------------------------------------- | --------------- |
-| 1     | Initialisation du projet et architecture     | ✅ (2026-11-27) |
-| 2     | Structure de navigation et système de design | ✅ (2026-11-27) |
-| 3     | Programme alimentaire                        | ✅ (2026-11-27) |
-| 4     | Bibliothèque d'ingrédients et équivalences   | ✅ (2026-11-27) |
-| 5     | Bibliothèque de recettes                     | ✅ (2026-11-27) |
-| 6     | Planning hebdomadaire                        | ⏳              |
-| 7     | Inventaire                                   | ⏳              |
-| 8     | Liste de courses                             | ⏳              |
-| 9     | Vue Aujourd'hui complète (ex-dashboard)      | ⏳              |
-| 10    | PWA et hors connexion                        | ⏳              |
-| 11    | Tests ordinateur et smartphone               | ⏳              |
-| 12    | Corrections issues de l'usage réel           | ⏳              |
+| Phase | Contenu                                      | Statut                            |
+| ----- | -------------------------------------------- | --------------------------------- |
+| 1     | Initialisation du projet et architecture     | ✅ (2026-11-27)                   |
+| 2     | Structure de navigation et système de design | ✅ (2026-11-27)                   |
+| 3     | Programme alimentaire                        | ✅ (2026-11-27)                   |
+| 4     | Bibliothèque d'ingrédients et équivalences   | ✅ (2026-11-27)                   |
+| 5     | Bibliothèque de recettes                     | ✅ (2026-11-27)                   |
+| 6     | Planning hebdomadaire                        | 🚧 vue Semaine minimale (phase 8) |
+| 7     | Inventaire                                   | ⏳                                |
+| 8     | Liste de courses                             | ✅ (2026-11-28)                   |
+| 9     | Vue Aujourd'hui complète (ex-dashboard)      | ⏳                                |
+| 10    | PWA et hors connexion                        | ⏳                                |
+| 11    | Tests ordinateur et smartphone               | ⏳                                |
+| 12    | Corrections issues de l'usage réel           | ⏳                                |
 
 ## Phase 1 — détail
 
@@ -122,6 +122,8 @@ Légende : ✅ terminé et vérifié · 🚧 en cours · ⏳ à faire · ❓ en 
   fruits précis à ajouter plus tard selon les habitudes du Product Owner
 - ✅ Vérifications : typecheck, lint, 241 tests, build ; contrôle visuel
 
+## Phase 8 — Liste de courses (2026-11-28, avancée à la demande du Product Owner)- ✅ **Planning minimal** (prérequis, vue Semaine) : semaines du lundi au dimanche, une recette par déjeuner et dîner (instantané des quantités d’une portion), repas fixes du programme ajoutés automatiquement, bouton « Compléter avec la rotation du carnet » (créneaux vides uniquement)- ✅ Calcul des besoins depuis le planning et le programme (aucune liste statique) : agrégation des ingrédients identiques, addition des quantités compatibles, lignes séparées sinon, « selon les goûts » sans quantité, fruits au choix en portions- ✅ Pommes de terre converties en poids cru (× 1,22) ; déduction du stock prête (inventaire en phase 7), jamais de quantité négative- ✅ Rayons dans l’ordre du magasin ; grandes lignes à cocher d’un geste ; progression épinglée ; « Masquer les produits pris » ; quantité modifiable ; produits ajoutés à la main- ✅ Recalcul à chaque ouverture : coches, quantités modifiées et ajouts manuels conservés (enregistrés par période) ; période par défaut dimanche → samedi, modifiable- ✅ Vérification de référence : la semaine de rotation du carnet redonne exactement la liste de courses type du Product Owner (52 produits, mêmes quantités)- ✅ Vérifications : typecheck, lint, 260 tests, build ; contrôle visuel mobile et desktop- ⏳ Vue Aujourd’hui, duplication de journée/semaine, modification d’un repas (phase 6)- ⏳ Inventaire (phase 7) : la déduction des stocks s’activera automatiquement
+
 ## Décisions validées (Product Owner, 2026-11-27)
 
 Détail dans `docs/functional-specifications.md` § 2 et § 3.2.
@@ -144,9 +146,8 @@ Détail dans `docs/functional-specifications.md` § 2 et § 3.2.
 3. ❓ **Lignes glucidiques sans rapport constant** (légumineuses, marrons, biscottes) pour
    150 g crus : à valider au cas par cas.
 4. ✅ ~~Tortillas~~ : comptées gramme pour gramme comme le pain non blanc (carnet de recettes).
-5. ❓ **Pommes de terre — achat** : recettes désormais en poids cuit (règle du carnet pour les
-   tubercules), donc l'analyse est résolue. Reste pour les courses (phase 8) : valider le
-   rapport cuit → cru ≈ 1,22 (≈ 1,1 kg crues pour 900 g cuites, carnet de recettes).
+5. ✅ ~~Pommes de terre — achat~~ : poids cru = poids cuit × 1,22 (validé le 2026-11-28),
+   règle enregistrée sur l’ingrédient.
 6. ✅ ~~Huiles~~ : en grammes (carnet de recettes) ; aucune conversion g ↔ ml.
 7. ❓ **Tolérances de conformité** (proposées) : ±2 % pour une quantité fixe, ±10 % pour
    « environ ».

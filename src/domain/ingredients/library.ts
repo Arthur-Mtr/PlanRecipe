@@ -129,10 +129,13 @@ export function findIngredientUsages(ingredientId: EntityId, data: UsageData): s
     usages.push(`Planning : ${String(plannedCount)} repas planifié${plannedCount > 1 ? 's' : ''}`);
   }
 
+  // Les lignes calculées sont retrouvées par leur clé « ingrédient|unité|pesée ».
   if (
-    data.shoppingLists.some((list) => list.items.some((item) => item.ingredientId === ingredientId))
+    data.shoppingLists.some((list) =>
+      Object.keys(list.generated).some((key) => key.startsWith(`${ingredientId}|`)),
+    )
   ) {
-    usages.push('Liste de courses');
+    usages.push('Liste de courses (cases cochées ou quantités modifiées)');
   }
 
   return usages;

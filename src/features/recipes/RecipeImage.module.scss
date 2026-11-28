@@ -33,3 +33,10 @@
   color: var(--color-primary);
   background: var(--color-primary-soft);
 }
+
+.thumb {
+  flex-shrink: 0;
+  width: 56px;
+  height: 56px;
+  border-radius: var(--radius-md);
+}

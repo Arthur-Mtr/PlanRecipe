@@ -76,6 +76,18 @@ export const SEEDS: readonly Seed[] = [
     apply: (storage) => updateIfUnmodified(storage, 'recipes', NOTEBOOK_RECIPES, SEED_DATE),
   },
   {
+    // Phase 8 : pommes de terre achetées crues (poids cuit × 1,22, validé) — si intactes.
+    id: 'potatoes-raw-purchase',
+    version: 1,
+    apply: (storage) =>
+      updateIfUnmodified(
+        storage,
+        'ingredients',
+        STARTER_INGREDIENTS.filter((i) => i.id === seedId('ingredient', 'potatoes')),
+        SEED_DATE,
+      ),
+  },
+  {
     // Ingrédient générique « Fruits » (fruit au choix, en portions), demandé par le Product Owner.
     id: 'generic-fruits',
     version: 1,
@@ -113,3 +125,7 @@ export { INGREDIENT_IDS, SEED_INGREDIENTS } from './ingredients';
 export { STARTER_INGREDIENTS } from './starter-ingredients';
 export { PDM6_PLAN, PDM6_PLAN_ID, PDM6_SLOT_IDS } from './pdm6-plan';
 export { NOTEBOOK_RECIPES, RECIPE_IDS } from './recipes';
+export { NOTEBOOK_ROTATION, type RotationEntry } from './rotation';
+
+/** Ingrédient générique « Fruits » : cible des fruits « au choix » dans le planning et les courses. */
+export const GENERIC_FRUIT_INGREDIENT_ID = seedId('ingredient', 'fruits');

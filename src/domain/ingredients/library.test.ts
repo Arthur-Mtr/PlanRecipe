@@ -129,13 +129,13 @@ describe('findIngredientUsages', () => {
         },
       ],
       plannedMeals: [{ items: [{ ingredientId: id }] }, { items: [{ ingredientId: id }] }] as never,
-      shoppingLists: [{ items: [{ ingredientId: id }] }] as never,
+      shoppingLists: [{ generated: { [`${id}|g|notApplicable`]: { checked: true } } }] as never,
     });
     expect(usages).toEqual([
       'Recette : Riz cantonais',
       'Inventaire (à la maison)',
       'Planning : 2 repas planifiés',
-      'Liste de courses',
+      'Liste de courses (cases cochées ou quantités modifiées)',
     ]);
   });
 

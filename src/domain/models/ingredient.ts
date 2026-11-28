@@ -24,6 +24,16 @@ export interface EquivalenceRowRef {
   rowId: EntityId;
 }
 
+/**
+ * Règle d'achat validée par le Product Owner : la quantité calculée dans un état (ex. poids cuit
+ * des pommes de terre) est convertie dans l'état d'achat (poids cru) par un facteur approximatif.
+ */
+export interface PurchaseConversion {
+  from: PreparationState;
+  to: PreparationState;
+  factor: number;
+}
+
 export interface Ingredient extends BaseEntity {
   name: string;
   category: IngredientCategory;
@@ -39,6 +49,8 @@ export interface Ingredient extends BaseEntity {
   equivalenceRefs: EquivalenceRowRef[];
   /** Rayon de la liste de courses. Par défaut, dérivé de la catégorie. */
   shoppingCategory?: string;
+  /** Conversion appliquée dans la liste de courses (ex. cuit → cru). */
+  purchaseConversion?: PurchaseConversion;
   nutritionPer100g?: NutritionFactsPer100g;
   notes?: string;
 }

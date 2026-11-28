@@ -3,6 +3,7 @@ import type {
   Ingredient,
   IngredientCategory,
   PreparationState,
+  PurchaseConversion,
   Unit,
 } from '@/domain/models';
 import { seedId } from '@/utils/id';
@@ -28,6 +29,8 @@ interface StarterOptions {
   equivalence?: [Family, string];
   /** Rayon, si différent du rayon par défaut de la catégorie. */
   aisle?: string;
+  /** Règle d'achat (ex. pommes de terre : poids cuit → poids cru). */
+  purchase?: PurchaseConversion;
   notes?: string;
 }
 
@@ -35,7 +38,7 @@ function starter(
   key: string,
   name: string,
   category: IngredientCategory,
-  { units = ['g'], state, equivalence, aisle, notes }: StarterOptions = {},
+  { units = ['g'], state, equivalence, aisle, purchase, notes }: StarterOptions = {},
 ): Ingredient {
   const [defaultUnit = 'g'] = units;
   const equivalenceRefs: EquivalenceRowRef[] = equivalence
@@ -57,6 +60,7 @@ function starter(
   };
   if (state) ingredient.referenceState = state;
   if (aisle) ingredient.shoppingCategory = aisle;
+  if (purchase) ingredient.purchaseConversion = purchase;
   if (notes) ingredient.notes = notes;
   return ingredient;
 }
@@ -105,7 +109,9 @@ export const STARTER_INGREDIENTS: readonly Ingredient[] = [
   starter('potatoes', 'Pommes de terre', 'starches', {
     state: 'cooked',
     equivalence: ['carbohydrate', 'potatoes'],
-    notes: 'Tubercule : le carnet indique le poids cuit ; elles s’achètent au poids cru.',
+    // Rapport validé par le Product Owner (carnet de recettes : ≈ 1,1 kg crues pour 900 g cuites).
+    purchase: { from: 'cooked', to: 'raw', factor: 1.22 },
+    notes: 'Tubercule : pesées cuites dans les recettes, achetées crues (≈ × 1,22).',
   }),
 
   // Légumes

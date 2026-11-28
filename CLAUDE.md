@@ -81,6 +81,8 @@ src/
   domain/equivalences/ moteur de conversion du carnet
   domain/ingredients/  recherche, validation, rayons, usages
   domain/recipes/      conformité au programme, adaptation, remplacement
+  domain/meal-planner/ dates, repas planifiés, repas fixes, rotation du carnet
+  domain/shopping/     calcul de la liste de courses
   services/storage/    couche d'accès aux données (Repository, IndexedDB, migrations, seeds)
   data/seeds/          données de démarrage : tables d'équivalences, ingrédients de base, PDM6
   styles/              _tokens.scss (jetons), _mixins.scss, global.scss
@@ -119,6 +121,7 @@ Alias d'import : `@/` → `src/`.
 - **Seeds et `updatedAt`** : toute modification par l'utilisateur doit mettre à jour
   `updatedAt` (les hooks `save` le font) ; c'est ce qui protège ses données des correctifs
   `updateIfUnmodified`. Ne jamais réécrire une entité de démarrage autrement.
+- **Courses** : la liste n'est jamais stockée ligne à ligne ; elle est recalculée depuis le planning (`mealsForPeriod`) puis `aggregateNeeds` / `buildShoppingLines`. Seul l'état utilisateur (coches, quantités modifiées, ajouts) est enregistré, par période et par clé de ligne.- **Planning** : repas avec recette = instantané enregistré ; repas fixes calculés depuis le programme ; la rotation du carnet ne remplit que les créneaux vides.
 - **Recettes** : conformité via `analyzeRecipe` (`domain/recipes/program-check.ts`), à
   réutiliser pour le planning ; quantités saisies pour la recette entière.
 - Références du Product Owner : `docs/reference/` (liste de courses type, carnet de recettes et
@@ -129,6 +132,8 @@ Alias d'import : `@/` → `src/`.
 - **Programme** : opérations pures dans `domain/nutrition-plan/editing.ts` ; affichage des
   quantités via `domain/formatting/quantity.ts` (ne jamais formater une quantité à la main).
 - **Dépendances** : n'en ajouter qu'avec justification (noter la décision dans la spec technique).
+- **Référence** : la semaine de rotation doit toujours redonner la liste de courses type
+  (test `shopping-list.test.ts`) — à garder vert.
 - Une fonctionnalité n'est « terminée » dans la roadmap qu'après implémentation **et** vérification
   (`npm run check` + `npm run build` + contrôle visuel mobile/desktop).
 

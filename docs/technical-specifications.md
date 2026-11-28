@@ -24,6 +24,8 @@ src/
   domain/equivalences/  moteur de conversion et rattachements aux tables du carnet
   domain/ingredients/   recherche, validation, rayons, usages d'un ingrédient
   domain/recipes/       conformité au programme, adaptation, recherche, remplacement
+  domain/meal-planner/  dates, repas planifiés (instantanés), repas fixes, rotation
+  domain/shopping/      calcul de la liste de courses (agrégation, achat, stock, rayons)
   services/storage/     Repository, IndexedDB, schéma/migrations, seeds
   data/seeds/           données de démarrage : tables d'équivalences, ingrédients de base, PDM6
   hooks/                hooks partagés (useAsync)
@@ -56,20 +58,20 @@ L'ancien module « Dashboard » est absorbé par la vue Aujourd'hui ; il n'exist
 
 ## 3. Modèles de données (`src/domain/models`)
 
-| Modèle             | Rôle                     | Points clés                                                                                                                                                                           |
-| ------------------ | ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `BaseEntity`       | id, createdAt, updatedAt | id stable (UUID ou `seed:<kind>:<key>`)                                                                                                                                               |
-| `Quantity`         | montant + unité + état   | unités `g`, `ml`, `unit`, `portion`, `tbsp`, `tsp`, `pinch` ; état `raw`/`cooked`/`notApplicable`                                                                                     |
-| `QuantitySpec`     | quantité prescrite       | `kind` exact/minimum/approximate/maximum, `optional`                                                                                                                                  |
-| `NutritionPlan`    | programme alimentaire    | `slots: MealSlot[]`, `fatPortionsRule` (portions, créneaux, `defaultSourceIngredientId`), recommandations                                                                             |
-| `MealSlot`         | créneau                  | mode `fixed`/`variable`, `autoAddToPlanner`, heure indicative, composants                                                                                                             |
-| `MealComponent`    | élément attendu          | cible : ingrédient, ligne/table d'équivalence ou texte libre ; `spec?` (absent = selon préparation) ; `substitutesComponentId` (pain ↔ féculents)                                     |
-| `Ingredient`       | aliment                  | catégorie, unités autorisées, état de référence, `equivalenceRefs[]` (plusieurs familles), rayon, `nutritionPer100g?` (V2)                                                            |
-| `EquivalenceTable` | table du carnet          | `family`, `references: Quantity[]`, `rows[].values` alignées sur les références                                                                                                       |
-| `Recipe`           | recette                  | ingrédients `main`/`secondary` (quantité facultative = selon les goûts), `accompaniments` (par portion : ingrédient ou famille au choix), étapes, temps, `servingNotes`, conservation |
-| `PlannedMeal`      | repas planifié           | **instantané** : `items[]` avec nom et quantité copiés, `slotNameSnapshot`, `recipeNameSnapshot`, `nutritionPlanId`                                                                   |
-| `InventoryItem`    | stock                    | ingrédient + quantité                                                                                                                                                                 |
-| `ShoppingList`     | liste de courses         | période, items générés ou manuels, `checked` persistant                                                                                                                               |
+| Modèle             | Rôle                           | Points clés                                                                                                                                                                                   |
+| ------------------ | ------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `BaseEntity`       | id, createdAt, updatedAt       | id stable (UUID ou `seed:<kind>:<key>`)                                                                                                                                                       |
+| `Quantity`         | montant + unité + état         | unités `g`, `ml`, `unit`, `portion`, `tbsp`, `tsp`, `pinch` ; état `raw`/`cooked`/`notApplicable`                                                                                             |
+| `QuantitySpec`     | quantité prescrite             | `kind` exact/minimum/approximate/maximum, `optional`                                                                                                                                          |
+| `NutritionPlan`    | programme alimentaire          | `slots: MealSlot[]`, `fatPortionsRule` (portions, créneaux, `defaultSourceIngredientId`), recommandations                                                                                     |
+| `MealSlot`         | créneau                        | mode `fixed`/`variable`, `autoAddToPlanner`, heure indicative, composants                                                                                                                     |
+| `MealComponent`    | élément attendu                | cible : ingrédient, ligne/table d'équivalence ou texte libre ; `spec?` (absent = selon préparation) ; `substitutesComponentId` (pain ↔ féculents)                                             |
+| `Ingredient`       | aliment                        | catégorie, unités autorisées, état de référence, `equivalenceRefs[]`, rayon, `purchaseConversion?` (ex. cuit → cru × 1,22), `nutritionPer100g?` (V2)                                          |
+| `EquivalenceTable` | table du carnet                | `family`, `references: Quantity[]`, `rows[].values` alignées sur les références                                                                                                               |
+| `Recipe`           | recette                        | ingrédients `main`/`secondary` (quantité facultative = selon les goûts), `accompaniments` (par portion : ingrédient ou famille au choix), étapes, temps, `servingNotes`, conservation         |
+| `PlannedMeal`      | repas planifié                 | **instantané** : `items[]` (une portion ; quantité facultative = selon les goûts), `slotNameSnapshot`, `recipeNameSnapshot`, `nutritionPlanId`. Seuls les repas avec recette sont enregistrés |
+| `InventoryItem`    | stock                          | ingrédient + quantité                                                                                                                                                                         |
+| `ShoppingList`     | liste de courses (par période) | id `<début>~<fin>` ; **pas de lignes stockées** : `generated` (état par clé : coche, quantité modifiée) et `manualItems` ; les besoins sont recalculés                                        |
 
 Les tables d'équivalences sont des données (store dédié + seeds), indépendantes de l'interface.
 Les tables « 1 portion » (lipides, laitiers, fruits) utilisent une référence unique `1 portion`.
@@ -118,7 +120,22 @@ contrôle de cohérence ingrédient ↔ ligne (`refIssue`).
   `duplicateRecipe`, `equivalentIngredients`, `substituteQuantity` (conversion par portion).
 - `quantities.ts` — `perPortion`, `scaleQuantity`, `roundForUnit` (g/ml entiers, demi-unité).
 
-À venir : agrégation planning → courses (phase 8).
+`domain/meal-planner/` (phase 8) :
+
+- `dates.ts` — dates calendaires `YYYY-MM-DD` sans fuseau (`addDays`, `startOfWeek` lundi,
+  `datesBetween`, `defaultShoppingPeriod` dimanche → samedi, formats français).
+- `meals.ts` — `recipeMealItems` (instantané d’Ne portion : préparation, dessert, complément
+  de matières grasses), `createRecipeMeal`, `fixedMealItems`, `mealsForPeriod` (repas
+  enregistrés + repas fixes calculés), `emptyRecipeSlots`, `rotationAssignments` (créneaux
+  vides seulement). Les fruits « au choix » ciblent l’ingrédient générique « Fruits ».
+
+`domain/shopping/shopping-list.ts` (phase 8) — `aggregateNeeds` (agrégation, unités
+compatibles), `purchaseQuantity` (règle d’chat cuit → cru), `buildShoppingLines` (stock,
+état utilisateur), `groupByCategory` (ordre du magasin), `shoppingProgress`,
+`formatShoppingQuantity` (kg / L), `shoppingListId`.
+
+Clé d’Ne ligne : `ingrédient|unité|pesée` (ou `ingrédient|to-taste`) : elle relie une ligne
+recalculée à son état enregistré (coche, quantité modifiée).
 
 ### Données de démarrage (`src/data/seeds`)
 
@@ -243,4 +260,5 @@ Identifiants stables `seed:<type>:<clé>` ; un test vérifie l'intégrité des r
 | 2026-11-27 | Éditeur de recette en page dédiée, lignes d'ingrédients en feuille                   | Formulaire long : page plein écran ; ligne : saisie courte et ciblée                           |
 | 2026-11-28 | Photos des recettes du carnet incluses dans l’application (`src/assets/recipes`)     | Disponibles hors connexion, sans stockage de fichiers ; `imageId` → URL via `recipe-images.ts` |
 | 2026-11-28 | Import de photo utilisateur reporté                                                  | Nécessite un stockage de fichiers (Blob) et une migration ; même champ `imageId`               |
+| 2026-11-28 | Liste de courses recalculée, seul l’état utilisateur est stocké                      | Le planning reste la source de vérité ; aucun décalage possible entre planning et liste        |     | 2026-11-28 | Repas fixes calculés à la volée, repas avec recette enregistrés | Les repas fixes suivent le programme ; les recettes gardent leur instantané |     | 2026-11-28 | Planning minimal livré avec la phase 8 | La liste de courses en dépend ; rotation du carnet pour remplir la semaine en un geste |     | 2026-11-28 | Période des courses mémorisée (`meta.shoppingPeriod`) | Retrouver sa liste en magasin sans resaisir la période |
 | 2026-11-27 | Formulaires montés à l'ouverture de la feuille (clé par élément)                     | État du formulaire toujours réinitialisé, sans effet de synchronisation                        |

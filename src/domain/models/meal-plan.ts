@@ -9,7 +9,8 @@ export interface PlannedMealItem {
   id: EntityId;
   ingredientId: EntityId;
   ingredientNameSnapshot: string;
-  quantity: Quantity;
+  /** Quantité pour ce repas (une portion). Absente = « selon les goûts ». */
+  quantity?: Quantity;
   optional: boolean;
 }
 

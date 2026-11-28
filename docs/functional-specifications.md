@@ -277,6 +277,40 @@ Les deux vues sont reliées par le calcul des besoins (planning − inventaire).
 - **À la maison** : ingrédients disponibles et quantités ; ajout, modification, suppression.
   Mise à jour manuelle en V1.
 
+#### Planning — règles retenues (vue Semaine, livrée avec la phase 8)
+
+- Semaine du lundi au dimanche ; chaque déjeuner et dîner reçoit une recette (ou reste libre).
+- Choisir une recette enregistre un **instantané** des ingrédients d'une portion (préparation,
+  dessert, complément de matières grasses éventuel) : modifier la recette ensuite ne change
+  pas les repas déjà planifiés.
+- Repas fixes (petit-déjeuner, collations) : ajoutés automatiquement chaque jour d'après le
+  programme ; seuls les aliments rattachés à un ingrédient ou les fruits au choix comptent
+  (l'eau et les aliments « selon la préparation » ne s'achètent pas).
+- **Rotation du carnet** (dîner du jour → déjeuner du lendemain, dimanche → samedi) : remplit
+  uniquement les créneaux vides, jamais un repas déjà choisi. Déjeuner du dimanche et dîner du
+  samedi restent libres.
+
+#### Courses › À acheter — règles retenues (phase 8)
+
+- **Source** : repas de la période (recettes planifiées + repas fixes), jamais une liste figée.
+  Recalcul à chaque ouverture : toute modification du planning se répercute.
+- **Agrégation** par ingrédient ; quantités additionnées si unité et pesée identiques, sinon
+  lignes séparées ; « selon les goûts » sans quantité ; fruits au choix en portions.
+- **Achat** : pommes de terre converties du poids cuit au poids cru (× 1,22, validé).
+- **Stock** : déduit lorsqu'il est compatible (même unité, même pesée), jamais de quantité
+  négative ; une ligne entièrement couverte n'apparaît pas (active quand l'inventaire existera).
+- **Affichage** : par rayon, dans l'ordre du magasin ; produits restants d'abord ; kg / L au-delà
+  de 1 000 g / ml.
+- **Interactions** : un appui sur la ligne coche ou décoche ; progression épinglée en haut ;
+  « Masquer les produits pris » ; quantité modifiable (retour au calcul possible) ; produits
+  ajoutés à la main (nom, quantité facultative, rayon) ; « Tout décocher » confirmé.
+- **Conservation** : coches, quantités modifiées et ajouts manuels sont enregistrés par période
+  et survivent au recalcul ; une ligne qui disparaît du calcul perd simplement son état.
+- **Période** par défaut : du dimanche (aujourd'hui si dimanche) au samedi suivant ; raccourcis
+  « Lundi → dimanche » et « 7 jours dès aujourd'hui » ; 31 jours au plus.
+- Si des repas de la période peuvent encore être planifiés avec la rotation, la liste le propose
+  (« Compléter le planning »).
+
 ### 4.5 Espace personnel
 
 - **Programme alimentaire** (référentiel central) : programme actif, quantités de référence,
