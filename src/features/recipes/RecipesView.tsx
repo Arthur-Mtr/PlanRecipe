@@ -119,7 +119,8 @@ export function RecipesView() {
                   </span>
                 </Link>
                 <Button
-                  size="sm"
+                  fullWidth
+                  className={`${styles.cartButton} ${selection.isSelected(recipe.id) ? styles.cartButtonOn : ''}`}
                   variant={selection.isSelected(recipe.id) ? 'primary' : 'secondary'}
                   icon={selection.isSelected(recipe.id) ? 'check' : 'cart'}
                   aria-pressed={selection.isSelected(recipe.id)}

@@ -281,3 +281,39 @@
   margin-top: auto;
   padding-top: var(--space-1);
 }
+
+// Bouton « Ajouter aux courses » sous chaque carte : large, haut et coloré pour rester visible.
+.grid > li {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+
+  > .card {
+    flex: 1;
+  }
+}
+
+.cartButton {
+  min-height: var(--touch-target);
+  padding: 0 var(--space-2);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-bold);
+  white-space: normal;
+  color: var(--color-primary-strong);
+  background: var(--color-surface);
+  border: 2px solid var(--color-primary);
+
+  &:hover:not(:disabled) {
+    color: var(--color-on-primary);
+    background: var(--color-primary);
+  }
+
+  @include m.from('md') {
+    font-size: var(--font-size-md);
+  }
+}
+
+.cartButtonOn {
+  color: var(--color-on-primary);
+  background: var(--color-primary);
+}
