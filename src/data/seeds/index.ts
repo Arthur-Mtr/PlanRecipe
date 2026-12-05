@@ -4,7 +4,7 @@ import { EQUIVALENCE_TABLES } from './equivalence-tables';
 import { SEED_DATE } from './helpers';
 import { SEED_INGREDIENTS } from './ingredients';
 import { PDM6_PLAN } from './pdm6-plan';
-import { NOTEBOOK_RECIPES } from './recipes';
+import { NOTEBOOK_RECIPES, REMOVED_RECIPE_IDS } from './recipes';
 import {
   OBSOLETE_STARTER_IDS,
   RECIPE_NOTEBOOK_INGREDIENT_FIXES,
@@ -109,6 +109,32 @@ export const SEEDS: readonly Seed[] = [
       );
       const vegetables = STARTER_INGREDIENTS.filter((i) => keys.includes(i.id));
       await updateIfUnmodified(storage, 'ingredients', vegetables, SEED_DATE);
+      await updateIfUnmodified(storage, 'recipes', NOTEBOOK_RECIPES, SEED_DATE);
+    },
+  },
+  {
+    // 2026-12-05 : crème fraîche à 30 %, tortillas (valeurs nutritionnelles) et ail en gousses.
+    id: 'recipes-revision-ingredients',
+    version: 1,
+    apply: async (storage) => {
+      const keys = ['heavy-cream', 'wholewheat-tortillas', 'garlic'].map((key) =>
+        seedId('ingredient', key),
+      );
+      const ingredients = STARTER_INGREDIENTS.filter((i) => keys.includes(i.id));
+      await insertMissing(storage, 'ingredients', ingredients);
+      await updateIfUnmodified(storage, 'ingredients', ingredients, SEED_DATE);
+    },
+  },
+  {
+    // 2026-12-05 : saumon teriyaki et poulet curry coco retirés ; quatre recettes actualisées.
+    // Une recette modifiée par l'utilisateur est conservée telle quelle.
+    id: 'recipes-revision-2026-12',
+    version: 1,
+    apply: async (storage) => {
+      for (const id of REMOVED_RECIPE_IDS) {
+        const existing = await storage.recipes.getById(id);
+        if (existing?.updatedAt === SEED_DATE) await storage.recipes.delete(id);
+      }
       await updateIfUnmodified(storage, 'recipes', NOTEBOOK_RECIPES, SEED_DATE);
     },
   },

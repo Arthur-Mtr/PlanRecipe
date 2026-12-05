@@ -1,4 +1,4 @@
-import { cleanup, screen, within } from '@testing-library/react';
+import { cleanup, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { routes } from '@/app/routes';
@@ -21,20 +21,10 @@ const renderAt = (path: string) => renderRoutes(routes, path, storage);
 const lineOf = (label: string) => screen.getByRole('button', { name: new RegExp(`^${label}`) });
 
 describe('Planning › Semaine', () => {
-  it('complète la semaine avec la rotation du carnet', async () => {
+  it("ne propose aucune rotation tant que le carnet n'en définit pas", async () => {
     renderAt('/planning/semaine');
-    await userEvent.click(
-      await screen.findByRole('button', { name: 'Compléter avec la rotation du carnet (12)' }),
-    );
-    expect(
-      await screen.findByText('12 repas planifiés avec la rotation du carnet'),
-    ).toBeInTheDocument();
-
-    const monday = screen.getByRole('listitem', { name: 'lundi 23 novembre' });
-    expect(within(monday).getByText('Poulet à la crème et aux champignons')).toBeInTheDocument();
-    expect(within(monday).getByText('Pâtes à la bolognaise')).toBeInTheDocument();
-    expect(await storage.plannedMeals.getAll()).toHaveLength(12);
-    expect(screen.getByRole('button', { name: 'Rotation du carnet appliquée' })).toBeDisabled();
+    await screen.findByRole('button', { name: 'Semaine précédente' });
+    expect(screen.queryByRole('button', { name: /rotation du carnet/ })).not.toBeInTheDocument();
   });
 
   it('choisit une recette pour un repas puis le libère', async () => {
@@ -44,25 +34,27 @@ describe('Planning › Semaine', () => {
         name: 'Déjeuner du dimanche 29 novembre : aucune recette',
       }),
     );
-    await userEvent.click(screen.getByRole('button', { name: 'Saumon teriyaki, riz et brocolis' }));
+    await userEvent.click(
+      screen.getByRole('button', { name: 'Cabillaud, pommes de terre rôties et sauce citron' }),
+    );
     expect(
       await screen.findByRole('button', {
-        name: 'Déjeuner du dimanche 29 novembre : Saumon teriyaki, riz et brocolis',
+        name: 'Déjeuner du dimanche 29 novembre : Cabillaud, pommes de terre rôties et sauce citron',
       }),
     ).toBeInTheDocument();
 
     const [meal] = await storage.plannedMeals.getAll();
     expect(meal).toMatchObject({
       date: '2026-11-29',
-      recipeNameSnapshot: 'Saumon teriyaki, riz et brocolis',
+      recipeNameSnapshot: 'Cabillaud, pommes de terre rôties et sauce citron',
     });
-    expect(meal?.items.find((i) => i.ingredientNameSnapshot === 'Saumon')?.quantity?.amount).toBe(
-      180,
-    );
+    expect(
+      meal?.items.find((i) => i.ingredientNameSnapshot === 'Cabillaud')?.quantity?.amount,
+    ).toBe(180);
 
     await userEvent.click(
       screen.getByRole('button', {
-        name: 'Déjeuner du dimanche 29 novembre : Saumon teriyaki, riz et brocolis',
+        name: 'Déjeuner du dimanche 29 novembre : Cabillaud, pommes de terre rôties et sauce citron',
       }),
     );
     await userEvent.click(screen.getByRole('button', { name: 'Laisser ce repas libre' }));
@@ -82,9 +74,17 @@ describe('Courses › À acheter', () => {
   it("n'affiche rien tant qu'aucune recette n'est choisie, même si le planning est rempli", async () => {
     renderAt('/planning/semaine');
     await userEvent.click(
-      await screen.findByRole('button', { name: 'Compléter avec la rotation du carnet (12)' }),
+      await screen.findByRole('button', {
+        name: 'Déjeuner du dimanche 29 novembre : aucune recette',
+      }),
     );
-    await screen.findByText('12 repas planifiés avec la rotation du carnet');
+    await userEvent.click(
+      screen.getByRole('button', { name: 'Cabillaud, pommes de terre rôties et sauce citron' }),
+    );
+    await screen.findByRole('button', {
+      name: 'Déjeuner du dimanche 29 novembre : Cabillaud, pommes de terre rôties et sauce citron',
+    });
+    expect(await storage.plannedMeals.getAll()).toHaveLength(1);
     cleanup();
 
     renderAt('/courses/achats');
@@ -93,21 +93,23 @@ describe('Courses › À acheter', () => {
   });
 
   it('calcule la liste depuis les recettes choisies et leurs portions', async () => {
-    await choose('Saumon teriyaki, riz et brocolis', 2);
+    await choose('Cabillaud, pommes de terre rôties et sauce citron', 2);
     renderAt('/courses/achats');
     expect(await screen.findByText('1 recette choisie')).toBeInTheDocument();
-    expect(lineOf('Saumon')).toHaveTextContent('360 g');
+    expect(lineOf('Cabillaud')).toHaveTextContent('360 g');
 
     await userEvent.click(
       screen.getByRole('button', {
-        name: 'Une portion de plus : Saumon teriyaki, riz et brocolis',
+        name: 'Une portion de plus : Cabillaud, pommes de terre rôties et sauce citron',
       }),
     );
-    expect(lineOf('Saumon')).toHaveTextContent('540 g');
+    expect(lineOf('Cabillaud')).toHaveTextContent('540 g');
     expect(await storage.meta.get('shoppingSelection')).toMatchObject([{ portions: 3 }]);
 
     await userEvent.click(
-      screen.getByRole('button', { name: 'Retirer Saumon teriyaki, riz et brocolis' }),
+      screen.getByRole('button', {
+        name: 'Retirer Cabillaud, pommes de terre rôties et sauce citron',
+      }),
     );
     expect(await screen.findByText('Rien à acheter')).toBeInTheDocument();
   });
@@ -128,29 +130,29 @@ describe('Courses › À acheter', () => {
   });
 
   it('coche, masque, modifie une quantité et ajoute un produit — état conservé au rechargement', async () => {
-    await choose('Saumon teriyaki, riz et brocolis', 2);
+    await choose('Cabillaud, pommes de terre rôties et sauce citron', 2);
     await choose('Poulet à la crème et aux champignons', 2);
     renderAt('/courses/achats');
     await screen.findByText('2 recettes choisies');
 
     // Cocher
-    await userEvent.click(lineOf('Saumon'));
-    expect(lineOf('Saumon')).toHaveAttribute('aria-pressed', 'true');
+    await userEvent.click(lineOf('Cabillaud'));
+    expect(lineOf('Cabillaud')).toHaveAttribute('aria-pressed', 'true');
     const progress = screen.getByRole('progressbar', { name: 'Avancement des courses' });
     expect(progress).toHaveAttribute('aria-valuenow', '1');
 
     // Masquer les produits pris
     await userEvent.click(screen.getByRole('checkbox', { name: 'Masquer les produits pris' }));
-    expect(screen.queryByRole('button', { name: /^Saumon/ })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /^Cabillaud/ })).not.toBeInTheDocument();
     await userEvent.click(screen.getByRole('checkbox', { name: 'Masquer les produits pris' }));
 
     // Modifier une quantité
-    await userEvent.click(screen.getByRole('button', { name: 'Modifier Saumon' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Modifier Cabillaud' }));
     const quantity = screen.getByRole('textbox', { name: 'Quantité à acheter' });
     await userEvent.clear(quantity);
     await userEvent.type(quantity, '400');
     await userEvent.click(screen.getByRole('button', { name: 'Enregistrer' }));
-    expect(lineOf('Saumon')).toHaveTextContent('Quantité modifiée400 g');
+    expect(lineOf('Cabillaud')).toHaveTextContent('Quantité modifiée400 g');
 
     // Ajouter un produit
     await userEvent.click(screen.getByRole('button', { name: 'Ajouter un produit' }));
@@ -162,11 +164,11 @@ describe('Courses › À acheter', () => {
     cleanup();
     renderAt('/courses/achats');
     expect(await screen.findByRole('button', { name: /^Éponges/ })).toBeInTheDocument();
-    expect(lineOf('Saumon')).toHaveAttribute('aria-pressed', 'true');
-    expect(lineOf('Saumon')).toHaveTextContent('400 g');
+    expect(lineOf('Cabillaud')).toHaveAttribute('aria-pressed', 'true');
+    expect(lineOf('Cabillaud')).toHaveTextContent('400 g');
 
     const [list] = await storage.shoppingLists.getAll();
-    expect(list?.generated[`${seedId('ingredient', 'salmon')}|g|raw`]?.checked).toBe(true);
+    expect(list?.generated[`${seedId('ingredient', 'cod')}|g|raw`]?.checked).toBe(true);
     expect(list?.manualItems.map((i) => i.label)).toEqual(['Éponges']);
   });
 });

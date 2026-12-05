@@ -190,6 +190,15 @@ Détail dans `docs/functional-specifications.md` § 2 et § 3.2.
 - ⚠️ Conséquence : plus d'écran pour créer un ingrédient ; seuls les ingrédients de base sont
   disponibles dans les lignes de recette. À revoir si besoin.
 
+## Révision des recettes (2026-12-05, demande du Product Owner)
+
+- ✅ Recettes supprimées : saumon teriyaki, poulet curry coco (et leurs photos). Quatre recettes
+  actualisées (quantités, étapes, persil retiré, crème fraîche à 30 %, yaourt de R1 déduit du dessert).
+- ✅ Aucune fréquence hebdomadaire : rotation vide, bouton « rotation du carnet » masqué.
+- ✅ Courses : ingrédients identiques mutualisés ; 1 unité d'ail = 1 gousse.
+- ❓ Fajitas : 3 galettes = 185 g de tortillas > 150 g de féculents du programme (« À ajuster »).
+- ⚠️ Les données déjà enregistrées sont mises à jour seulement si la recette n'a pas été modifiée.
+
 ## Décisions en attente
 
 1. ❓ **Direction artistique** : palette verte provisoire, thème sombre automatique.

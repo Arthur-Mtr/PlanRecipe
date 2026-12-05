@@ -1,9 +1,7 @@
-import chickenCoconutCurry from '@/assets/recipes/chicken-coconut-curry.webp';
 import chickenCreamMushrooms from '@/assets/recipes/chicken-cream-mushrooms.webp';
 import chickenFajitas from '@/assets/recipes/chicken-fajitas.webp';
 import codRoastedPotatoes from '@/assets/recipes/cod-roasted-potatoes.webp';
 import pastaBolognese from '@/assets/recipes/pasta-bolognese.webp';
-import salmonTeriyaki from '@/assets/recipes/salmon-teriyaki.webp';
 import { RECIPE_IDS, recipeImageId } from '@/data/seeds/recipes';
 import type { Recipe } from '@/domain/models';
 
@@ -15,9 +13,7 @@ import type { Recipe } from '@/domain/models';
 const BUNDLED_IMAGES: Record<string, string> = {
   [recipeImageId('chicken-cream-mushrooms')]: chickenCreamMushrooms,
   [recipeImageId('pasta-bolognese')]: pastaBolognese,
-  [recipeImageId('salmon-teriyaki')]: salmonTeriyaki,
   [recipeImageId('chicken-fajitas')]: chickenFajitas,
-  [recipeImageId('chicken-coconut-curry')]: chickenCoconutCurry,
   [recipeImageId('cod-roasted-potatoes')]: codRoastedPotatoes,
 };
 
@@ -25,9 +21,7 @@ const BUNDLED_IMAGES: Record<string, string> = {
 const IMAGE_BY_RECIPE_ID: Record<string, string> = {
   [RECIPE_IDS.chickenMushrooms]: recipeImageId('chicken-cream-mushrooms'),
   [RECIPE_IDS.bolognese]: recipeImageId('pasta-bolognese'),
-  [RECIPE_IDS.salmonTeriyaki]: recipeImageId('salmon-teriyaki'),
   [RECIPE_IDS.fajitas]: recipeImageId('chicken-fajitas'),
-  [RECIPE_IDS.curry]: recipeImageId('chicken-coconut-curry'),
   [RECIPE_IDS.cod]: recipeImageId('cod-roasted-potatoes'),
 };
 

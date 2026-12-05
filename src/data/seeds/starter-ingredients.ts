@@ -2,6 +2,7 @@ import type {
   EquivalenceRowRef,
   Ingredient,
   IngredientCategory,
+  NutritionFactsPer100g,
   PreparationState,
   PurchaseConversion,
   Unit,
@@ -32,13 +33,14 @@ interface StarterOptions {
   /** Règle d'achat (ex. pommes de terre : poids cuit → poids cru). */
   purchase?: PurchaseConversion;
   notes?: string;
+  nutrition?: NutritionFactsPer100g;
 }
 
 function starter(
   key: string,
   name: string,
   category: IngredientCategory,
-  { units = ['g'], state, equivalence, aisle, purchase, notes }: StarterOptions = {},
+  { units = ['g'], state, equivalence, aisle, purchase, notes, nutrition }: StarterOptions = {},
 ): Ingredient {
   const [defaultUnit = 'g'] = units;
   const equivalenceRefs: EquivalenceRowRef[] = equivalence
@@ -62,6 +64,7 @@ function starter(
   if (aisle) ingredient.shoppingCategory = aisle;
   if (purchase) ingredient.purchaseConversion = purchase;
   if (notes) ingredient.notes = notes;
+  if (nutrition) ingredient.nutritionPer100g = nutrition;
   return ingredient;
 }
 
@@ -104,7 +107,15 @@ export const STARTER_INGREDIENTS: readonly Ingredient[] = [
     units: ['g', 'unit'],
     equivalence: ['carbohydrate', 'wholegrain-bread'],
     notes:
-      'Comptées gramme pour gramme comme le pain non blanc (carnet de recettes, approximatif).',
+      'Une galette : 61,7 g, 190 kcal, 33,9 g de glucides, 5,4 g de protéines, 3 g de lipides (données du Product Owner). Comptées gramme pour gramme comme le pain non blanc (équivalence approximative).',
+    // Calculé depuis les valeurs par galette (61,7 g) fournies par le Product Owner.
+    nutrition: {
+      energyKcal: 307.9,
+      proteinG: 8.8,
+      carbohydrateG: 54.9,
+      fatG: 4.9,
+      source: 'Valeurs par galette (61,7 g) fournies par le Product Owner, ramenées à 100 g',
+    },
   }),
   starter('potatoes', 'Pommes de terre', 'starches', {
     state: 'cooked',
@@ -127,7 +138,7 @@ export const STARTER_INGREDIENTS: readonly Ingredient[] = [
   starter('garlic', 'Ail', 'spices-condiments', {
     units: ['unit', 'g'],
     aisle: 'Légumes',
-    notes: 'Compté en gousses.',
+    notes: 'Compté en gousses : 1 unité = 1 gousse (et non une tête entière).',
   }),
   starter('fresh-ginger', 'Gingembre frais', 'spices-condiments', { aisle: 'Légumes' }),
 
@@ -146,6 +157,10 @@ export const STARTER_INGREDIENTS: readonly Ingredient[] = [
   starter('lime', 'Citron vert', 'fruits', { units: ['unit'] }),
 
   // Produits laitiers
+  starter('heavy-cream', 'Crème fraîche à 30 % MG', 'fats', {
+    equivalence: ['fat', 'creme-fraiche'],
+    aisle: 'Produits laitiers',
+  }),
   starter('light-cream', 'Crème fraîche à 15 % MG', 'fats', {
     equivalence: ['fat', 'light-cream'],
     aisle: 'Produits laitiers',

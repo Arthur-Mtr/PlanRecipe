@@ -19,29 +19,37 @@ const checkRow = (label: string) =>
     .getByText(label)
     .closest('li');
 
-describe('Bibliothèque › Recettes', () => {
-  it('liste les six recettes du carnet et recherche par ingrédient', async () => {
+describe('Recettes', () => {
+  it('liste les quatre recettes du carnet et recherche par ingrédient', async () => {
     renderAt('/recettes');
     const list = await screen.findByRole('list', { name: 'Recettes' });
-    expect(within(list).getAllByRole('link')).toHaveLength(6);
+    expect(within(list).getAllByRole('link')).toHaveLength(4);
     // Chaque carte affiche la photo de la recette et son état de conformité.
     for (const card of within(list).getAllByRole('link')) {
       expect(card.querySelector('img')?.getAttribute('src')).toMatch(/\.webp$/);
-      expect(card).toHaveTextContent('Conforme');
     }
-    const salmon = within(list).getByText('Saumon teriyaki, riz et brocolis').closest('a');
-    expect(salmon?.querySelector('img')?.getAttribute('src')).toMatch(/salmon-teriyaki/);
-    expect(salmon).toHaveTextContent('25 min · 2 portions');
+    // Fajitas : 3 galettes par portion (185 g) dépassent les 150 g de féculents du programme.
+    expect(within(list).getByText('Fajitas mexicaines au poulet').closest('a')).toHaveTextContent(
+      'À ajuster',
+    );
+    expect(within(list).getByText('Pâtes à la bolognaise').closest('a')).toHaveTextContent(
+      'Conforme',
+    );
+    const cod = within(list)
+      .getByText('Cabillaud, pommes de terre rôties et sauce citron')
+      .closest('a');
+    expect(cod?.querySelector('img')?.getAttribute('src')).toMatch(/cod-roasted-potatoes/);
+    expect(cod).toHaveTextContent('50 min · 2 portions');
 
     await userEvent.type(
       screen.getByRole('searchbox', { name: 'Rechercher une recette' }),
-      'saumon',
+      'cabillaud',
     );
     expect(
       within(screen.getByRole('list', { name: 'Recettes' }))
         .getAllByRole('link')
         .map((l) => l.textContent),
-    ).toEqual([expect.stringContaining('Saumon teriyaki')]);
+    ).toEqual([expect.stringContaining('Cabillaud')]);
   });
 
   it('affiche la fiche avec la conformité au programme, par portion', async () => {
@@ -64,15 +72,15 @@ describe('Bibliothèque › Recettes', () => {
     expect(checkRow('Fruit')).toHaveTextContent('Fruit au choix');
 
     const steps = screen.getByRole('heading', { name: 'Préparation' }).nextElementSibling;
-    expect(steps?.querySelectorAll('li')).toHaveLength(8);
+    expect(steps?.querySelectorAll('li')).toHaveLength(9);
     // Le dessert est affiché dans la section Ingrédients, pour la recette entière (2 portions).
     const dessert = screen.getByRole('list', { name: 'Dessert' });
     expect(
       screen.getByRole('heading', { name: 'Ingrédients' }).closest('section'),
     ).toContainElement(dessert);
-    expect(within(dessert).getByText('Yaourt nature').closest('li')).toHaveTextContent(
-      /125 g par repas.*250 g$/,
-    );
+    expect(
+      within(dessert).getByText('Yaourt nature (reste de la portion)').closest('li'),
+    ).toHaveTextContent(/62,5 g par repas.*125 g$/);
     expect(within(dessert).getByText('Fruit au choix').closest('li')).toHaveTextContent(
       /1 portion par repas.*2 portions$/,
     );
@@ -86,16 +94,16 @@ describe('Bibliothèque › Recettes', () => {
     expect(within(list).getByText('Blanc de poulet').closest('li')).toHaveTextContent('150 g cru');
     expect(within(list).getByText('Sel').closest('li')).toHaveTextContent(/^SelSelon les goûts$/);
     const dessert = screen.getByRole('list', { name: 'Dessert' });
-    expect(within(dessert).getByText('Yaourt nature').closest('li')).toHaveTextContent(
-      /^Yaourt nature125 g$/,
-    );
+    expect(
+      within(dessert).getByText('Yaourt nature (reste de la portion)').closest('li'),
+    ).toHaveTextContent(/^Yaourt nature \(reste de la portion\)62,5 g$/);
     expect(within(dessert).getByText('Fruit au choix').closest('li')).toHaveTextContent(
       '1 portion',
     );
   });
 
   it('adapte une recette au programme et l’enregistre', async () => {
-    const recipe = await storage.recipes.getById(RECIPE_IDS.curry);
+    const recipe = await storage.recipes.getById(RECIPE_IDS.chickenMushrooms);
     if (!recipe) throw new Error('recette absente');
     // 400 g de poulet au lieu de 300 g.
     await storage.recipes.put({
@@ -107,8 +115,8 @@ describe('Bibliothèque › Recettes', () => {
       ),
     });
 
-    renderAt(recipePath(RECIPE_IDS.curry));
-    await screen.findByRole('heading', { level: 1, name: /Poulet curry coco/ });
+    renderAt(recipePath(RECIPE_IDS.chickenMushrooms));
+    await screen.findByRole('heading', { level: 1, name: /Poulet à la crème/ });
     expect(checkRow('Viande, poisson ou œufs')).toHaveTextContent('Au-dessus');
 
     await userEvent.click(screen.getByRole('button', { name: 'Adapter au programme' }));
@@ -117,7 +125,7 @@ describe('Bibliothèque › Recettes', () => {
 
     expect(await screen.findByText('Recette adaptée au programme')).toBeInTheDocument();
     expect(checkRow('Viande, poisson ou œufs')).toHaveTextContent('Conforme');
-    const saved = await storage.recipes.getById(RECIPE_IDS.curry);
+    const saved = await storage.recipes.getById(RECIPE_IDS.chickenMushrooms);
     expect(saved?.ingredients[0]?.quantity?.amount).toBe(300);
   });
 
@@ -128,7 +136,7 @@ describe('Bibliothèque › Recettes', () => {
       await screen.findByRole('heading', { level: 1, name: 'Pâtes à la bolognaise (copie)' }),
     ).toBeInTheDocument();
     expect(router.state.location.pathname).not.toBe(recipePath(RECIPE_IDS.bolognese));
-    expect(await storage.recipes.getAll()).toHaveLength(7);
+    expect(await storage.recipes.getAll()).toHaveLength(5);
     const copy = (await storage.recipes.getAll()).find((r) => r.name.endsWith('(copie)'));
     expect(copy?.imageId).toBe('seed:recipe-image:pasta-bolognese');
     expect(document.querySelector('main img')?.getAttribute('src')).toMatch(/pasta-bolognese/);

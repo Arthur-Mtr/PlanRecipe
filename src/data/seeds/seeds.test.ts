@@ -6,7 +6,8 @@ import { EQUIVALENCE_TABLES } from './equivalence-tables';
 import { SEEDS } from './index';
 import { SEED_INGREDIENTS } from './ingredients';
 import { PDM6_PLAN, PDM6_SLOT_IDS } from './pdm6-plan';
-import { NOTEBOOK_RECIPES } from './recipes';
+import { NOTEBOOK_RECIPES, REMOVED_RECIPE_IDS } from './recipes';
+import { NOTEBOOK_ROTATION } from './rotation';
 import { STARTER_INGREDIENTS } from './starter-ingredients';
 
 describe('Carnet de recettes', () => {
@@ -14,8 +15,8 @@ describe('Carnet de recettes', () => {
     [...SEED_INGREDIENTS, ...STARTER_INGREDIENTS].map((i) => [i.id, i]),
   );
 
-  it('contient les six recettes de la semaine, en 2 portions', () => {
-    expect(NOTEBOOK_RECIPES.map((r) => r.name)).toHaveLength(6);
+  it('contient les quatre recettes, en 2 portions', () => {
+    expect(NOTEBOOK_RECIPES.map((r) => r.name)).toHaveLength(4);
     expect(NOTEBOOK_RECIPES.every((r) => r.servings === 2)).toBe(true);
   });
 
@@ -171,5 +172,40 @@ describe('Application des seeds', () => {
       SEEDS.map((seed) => ({ ...seed, version: seed.version + 1 })),
     );
     expect((await storage.nutritionPlans.getById(PDM6_PLAN.id))?.name).toBe('PDM6 modifié');
+  });
+});
+
+describe('Révision des recettes (2026-12-05)', () => {
+  it('retire les recettes supprimées si intactes, conserve celles modifiées, actualise les autres', async () => {
+    const storage = await openAppStorage('test-seeds-revision');
+    await runSeeds(storage, SEEDS);
+    const [removedIntact, removedEdited] = REMOVED_RECIPE_IDS;
+    const [template] = NOTEBOOK_RECIPES;
+    if (!removedIntact || !removedEdited || !template) throw new Error('données absentes');
+    const old = { ...template, name: 'Ancienne recette' };
+    await storage.recipes.putMany([
+      { ...old, id: removedIntact },
+      { ...old, id: removedEdited, updatedAt: '2026-12-01T10:00:00.000Z' },
+      { ...old, id: template.id }, // ancienne version intacte d'une recette conservée
+    ]);
+
+    await runSeeds(
+      storage,
+      SEEDS.map((seed) => ({ ...seed, version: seed.version + 1 })),
+    );
+    expect(await storage.recipes.getById(removedIntact)).toBeUndefined();
+    expect(await storage.recipes.getById(removedEdited)).toBeDefined();
+    expect((await storage.recipes.getById(template.id))?.name).toBe(template.name);
+  });
+
+  it('ne contient plus de persil, ni de fréquence hebdomadaire fixe', () => {
+    const parsley = STARTER_INGREDIENTS.find((i) => i.name === 'Persil')?.id;
+    for (const recipe of NOTEBOOK_RECIPES) {
+      expect(
+        recipe.ingredients.some((l) => l.ingredientId === parsley),
+        recipe.name,
+      ).toBe(false);
+    }
+    expect(NOTEBOOK_ROTATION).toEqual([]);
   });
 });

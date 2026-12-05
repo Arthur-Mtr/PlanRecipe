@@ -47,12 +47,12 @@ npm run format       # Prettier ; format:check pour vérifier
 
 Regroupement par besoin utilisateur ; **les modules métier restent séparés dans le code**.
 
-| Espace                                    | Vues internes (contrôle segmenté) | Routes                                                |
-| ----------------------------------------- | --------------------------------- | ----------------------------------------------------- |
-| Planning (accueil)                        | Aujourd'hui (défaut) · Semaine    | `/planning/aujourdhui`, `/planning/semaine`           |
-| Recettes                                  | (vue unique : liste des recettes)  | `/recettes`                                           |
-| Courses                                   | À acheter (défaut) · À la maison  | `/courses/achats`, `/courses/inventaire`              |
-| Espace personnel (icône profil du header) | Programme alimentaire             | `/programme`                                          |
+| Espace                                    | Vues internes (contrôle segmenté) | Routes                                      |
+| ----------------------------------------- | --------------------------------- | ------------------------------------------- |
+| Planning (accueil)                        | Aujourd'hui (défaut) · Semaine    | `/planning/aujourdhui`, `/planning/semaine` |
+| Recettes                                  | (vue unique : liste des recettes) | `/recettes`                                 |
+| Courses                                   | À acheter (défaut) · À la maison  | `/courses/achats`, `/courses/inventaire`    |
+| Espace personnel (icône profil du header) | Programme alimentaire             | `/programme`                                |
 
 - Recettes : l'utilisateur choisit ses recettes (« Ajouter aux courses », clé `meta` `shoppingSelection`) ; le Planning ne sert qu'à placer des recettes ; **les courses sont calculées depuis la sélection** (portions réglables dans Courses), plus depuis le planning.
 - `/` → `/planning/aujourdhui`. Anciennes URL redirigées (`LEGACY_REDIRECTS`).
@@ -137,8 +137,8 @@ Alias d'import : `@/` → `src/`.
 - **Programme** : opérations pures dans `domain/nutrition-plan/editing.ts` ; affichage des
   quantités via `domain/formatting/quantity.ts` (ne jamais formater une quantité à la main).
 - **Dépendances** : n'en ajouter qu'avec justification (noter la décision dans la spec technique).
-- **Référence** : la semaine de rotation doit toujours redonner la liste de courses type
-  (test `shopping-list.test.ts`) — à garder vert.
+- **Référence** : quatre recettes (révision du 2026-12-05), sans rotation hebdomadaire fixe ; le test
+  `shopping-list.test.ts` vérifie les courses des quatre recettes (mutualisation des ingrédients).
 - **PWA** : le service worker n'est actif qu'avec `npm run build` + `preview` (config `preview` du
   `launch.json`, port 5174) ; après un test, le désinscrire pour ne pas polluer le serveur de dev.
   Sauvegarde JSON : `services/storage/backup.ts` — toute évolution de `DB_VERSION` doit aussi

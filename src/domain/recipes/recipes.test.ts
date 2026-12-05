@@ -57,18 +57,19 @@ describe('Analyse des recettes du carnet (par portion)', () => {
     },
   );
 
-  it('compte 150 g de féculents crus (riz, pâtes, semoule, tortillas)', () => {
-    for (const id of [
-      RECIPE_IDS.chickenMushrooms,
-      RECIPE_IDS.bolognese,
-      RECIPE_IDS.salmonTeriyaki,
-      RECIPE_IDS.fajitas,
-      RECIPE_IDS.curry,
-    ]) {
+  it('compte 150 g de féculents crus (riz, pâtes) par portion', () => {
+    for (const id of [RECIPE_IDS.chickenMushrooms, RECIPE_IDS.bolognese]) {
       const s = summary(recipe(id));
       expect(s.total('carbohydrate'), id).toBe(150);
       expect(s.status('carbohydrate'), id).toBe('ok');
     }
+  });
+
+  it('compte 185 g de tortillas par portion (3 galettes) : au-dessus de la référence de 150 g', () => {
+    // 370 g pour 2 portions (6 galettes de 61,7 g) : l'écart est signalé, jamais corrigé en silence.
+    const s = summary(recipe(RECIPE_IDS.fajitas));
+    expect(s.total('carbohydrate')).toBe(185);
+    expect(s.status('carbohydrate')).not.toBe('ok');
   });
 
   it('compte les pommes de terre pesées cuites (tubercules) : 450 g cuits = 150 g de référence', () => {
@@ -88,12 +89,12 @@ describe('Analyse des recettes du carnet (par portion)', () => {
     expect(summary(bare).status('fruit')).toBe('below');
   });
 
-  it('rend les six recettes du carnet entièrement conformes au programme', () => {
+  it('rend les recettes conformes au programme, sauf les féculents des fajitas (3 galettes)', () => {
     for (const r of NOTEBOOK_RECIPES) {
       const nonCompliant = summary(r)
         .analysis.checks.filter((c) => c.status !== 'ok')
         .map((c) => c.key);
-      expect(nonCompliant, r.name).toEqual([]);
+      expect(nonCompliant, r.name).toEqual(r.id === RECIPE_IDS.fajitas ? ['carbohydrate'] : []);
     }
   });
 
@@ -122,7 +123,7 @@ describe('Analyse des recettes du carnet (par portion)', () => {
 
 describe('Adaptation au programme', () => {
   it('ne change rien à une recette déjà conforme', () => {
-    const r = recipe(RECIPE_IDS.curry);
+    const r = recipe(RECIPE_IDS.cod);
     const proposal = proposeAdaptation(r, analyzeRecipe(r, context), () => 'new');
     expect(proposal.changes).toEqual([]);
     expect(proposal.recipe.ingredients).toEqual(r.ingredients);
@@ -135,7 +136,7 @@ describe('Adaptation au programme', () => {
     const variant: Recipe = {
       ...base,
       ingredients: base.ingredients
-        .filter((line) => line.ingredientId !== seedId('ingredient', 'light-cream'))
+        .filter((line) => line.ingredientId !== seedId('ingredient', 'heavy-cream'))
         .map((line) =>
           line.ingredientId === seedId('ingredient', 'chicken-breast')
             ? { ...line, quantity: { amount: 400, unit: 'g', state: 'raw' } }
@@ -161,7 +162,7 @@ describe('Adaptation au programme', () => {
   });
 
   it('signale un excès de matières grasses sans rien retirer', () => {
-    const base = recipe(RECIPE_IDS.curry);
+    const base = recipe(RECIPE_IDS.cod);
     const variant: Recipe = {
       ...base,
       ingredients: base.ingredients.map((line) =>
@@ -237,13 +238,13 @@ describe('Bibliothèque de recettes', () => {
   it('recherche par nom, mot-clé ou ingrédient, sans accents', () => {
     const names = (q: string) =>
       filterRecipes(NOTEBOOK_RECIPES, q, null, ingredients).map((r) => r.name);
-    expect(names('saumon')).toEqual(['Saumon teriyaki, riz et brocolis']);
+    expect(names('cabillaud')).toEqual(['Cabillaud, pommes de terre rôties et sauce citron']);
     expect(names('crème')).toEqual([
-      'Cabillaud, pommes de terre rôties et sauce crémeuse au citron',
+      'Cabillaud, pommes de terre rôties et sauce citron',
       'Fajitas mexicaines au poulet',
       'Poulet à la crème et aux champignons',
     ]);
-    expect(names('poisson gras')).toEqual(['Saumon teriyaki, riz et brocolis']);
+    expect(names('poisson')).toEqual(['Cabillaud, pommes de terre rôties et sauce citron']);
   });
 
   it('duplique avec de nouveaux identifiants', () => {

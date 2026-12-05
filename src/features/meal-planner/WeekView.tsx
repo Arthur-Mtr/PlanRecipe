@@ -1,3 +1,4 @@
+import { NOTEBOOK_ROTATION } from '@/data/seeds';
 import { useState } from 'react';
 import {
   Badge,
@@ -104,18 +105,21 @@ export function WeekView() {
             Cette semaine
           </Button>
         )}
-        <Button
-          variant="secondary"
-          size="sm"
-          disabled={toFill === 0}
-          onClick={() => {
-            void applyRotation(weekStart, weekEnd);
-          }}
-        >
-          {toFill > 0
-            ? `Compléter avec la rotation du carnet (${String(toFill)})`
-            : 'Rotation du carnet appliquée'}
-        </Button>
+        {/* Aucune fréquence hebdomadaire fixe : le bouton n'apparaît que si une rotation est définie. */}
+        {NOTEBOOK_ROTATION.length > 0 && (
+          <Button
+            variant="secondary"
+            size="sm"
+            disabled={toFill === 0}
+            onClick={() => {
+              void applyRotation(weekStart, weekEnd);
+            }}
+          >
+            {toFill > 0
+              ? `Compléter avec la rotation du carnet (${String(toFill)})`
+              : 'Rotation du carnet appliquée'}
+          </Button>
+        )}
       </div>
 
       {fixed.length > 0 && (
